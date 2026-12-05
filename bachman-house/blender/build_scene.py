@@ -306,6 +306,11 @@ box(0, 0, 1235, 1066, -40, 0, "concrete")
 box(115, 40, 275, 240, 0, 48, "fab"); box(110, 25, 280, 40, 0, 110, "oak")
 box(125, 45, 180, 85, 48, 60, "white"); box(210, 45, 265, 85, 48, 60, "white")
 box(60, 30, 105, 75, 0, 50, "oak"); box(285, 30, 330, 75, 0, 50, "oak")
+if JO:   # master bedroom dressing
+    ecyl(195, 200, 150, 105, 0, 1.2, "jute"); box(116, 185, 274, 228, 48, 53, "linen2")
+    box(110, 22, 280, 26, 110, 150, "linen")                                          # upholstered headboard
+    for x in (82, 307): ball(x, 52, 13, 72, "paper", disp=0, sub=3); vase(x + 8, 62, 50, 4, 10, "ceramic2")
+    box(140, 270, 250, 310, 0, 42, "oak"); vase(160, 290, 42, 7, 20)                  # oak bench at the bed foot
 box(200, 420, 440, 480, 0, 240, "woak")
 box(150, 560, 200, 690, 0, 85, "oak"); box(150, 560, 200, 690, 85, 89, "trav")
 box(150, 710, 200, 760, 0, 42, "white")
@@ -408,6 +413,10 @@ box(625, 220, 690, 410, FL, FL + 240, "woak"); box(760, 545, 880, 600, FL, FL + 
 box(1005, 210, 1205, 330, FL, FL + 48, "fab"); box(1190, 205, 1205, 335, FL, FL + 100, "oak")
 box(925, 220, 988, 410, FL, FL + 240, "woak"); box(1060, 650, 1200, 720, FL, FL + 75, "oak")
 cyl(1165, 459, 36, FL, FL + 42, "fab2")
+if JO:   # kids rooms: rugs, throws, poufs
+    for (x, z) in ((125, 290), (805, 400), (1105, 450)): ecyl(x, z, 90, 70, FL, FL + 1.2, "jute")
+    for (x0, x1, z0, z1) in ((25, 225, 230, 262), (705, 905, 300, 328), (1005, 1205, 300, 328)): box(x0, z0, x1, z1, FL + 48, FL + 52, "linen2")
+    for (x, z) in ((330, 330), (820, 470), (1150, 600)): ball(x, z, 22, FL + 16, "boucle", disp=0, sub=3)
 box(15, 480, 60, 560, FL, FL + 85, "oak"); box(15, 480, 60, 560, FL + 85, FL + 89, "trav")
 box(25, 575, 65, 615, FL, FL + 42, "white")
 box(15, 650, 195, 745, FL, FL + 4, "trav"); box(70, 646, 195, 650, FL + 4, FL + 210, "glass")
@@ -615,7 +624,7 @@ for (layer, mname), bk in BK.items():
     BEV = {"wall": .006, "concrete": .006, "oak": .006, "woak": .006, "trav": .006, "stone": .008, "corten": .004,
            "pave": .004, "white": .006, "frame": .002, "boards": .002}
     if JO and layer in ("ground", "pergola", "site", "first"):
-        BEV.update({"linen": .055, "linen2": .055, "boucle": .07, "fab": .04, "fab2": .04, "rattan": .03, "oak": .012, "trav": .01})
+        BEV.update({"sage": .04, "linen": .055, "linen2": .055, "boucle": .07, "fab": .04, "fab2": .04, "rattan": .03, "oak": .012, "trav": .01})
     if mname in BEV:
         bv = ob.modifiers.new("bevel", "BEVEL"); bv.width = BEV[mname]; bv.segments = 6 if BEV[mname] > .02 else 2
         bv.limit_method = "ANGLE"; bv.harden_normals = False
@@ -768,6 +777,10 @@ for (x, z) in PEND:
     o = bpy.data.objects.new("pend", l); o.location = W(x, 180, z); SC.collection.objects.link(o)
 area("living_cove", W(420, HF - 8, 800), 2.4, 220)
 area("kitchen_cove", W(1060, HF - 8, 800), 2.4, 160)
+# soft ceiling light in the bedrooms (warm 2700K, hidden coves)
+for (x, z, y, sz, e) in ((230, 250, HF - 8, 2.2, 260), (150, 300, FL + FH - 8, 2.0, 220), (780, 420, FL + FH - 8, 2.0, 220),
+                         (1080, 480, FL + FH - 8, 2.4, 260), (110, 640, FL + FH - 8, 1.2, 90), (100, 700, HF - 8, 1.2, 90)):
+    area("room", W(x, y, z), sz, e)
 
 # ------------------------------------------------------------------ render settings
 r = SC.render; r.engine = "CYCLES"
@@ -805,8 +818,15 @@ CAMS = {
     "living": dict(eye=W(300, 145, 985), look=W(1100, 145, 650), lens=20, shift=.05),
     # close-up on planting (for checking the vegetation)
     "detail": dict(eye=W(1100, 110, 1900), look=W(700, 110, 1550), lens=30, shift=.1),
+    # whole-house set
+    "aerial_n": dict(eye=W(-900, 1150, -1000), look=W(617, 120, 533), lens=28, level=False),
+    "aerial_s": dict(eye=W(-800, 1000, 2300), look=W(617, 120, 600), lens=28, level=False),
+    "east": dict(eye=W(2350, 150, 750), look=W(1235, 150, 450), lens=24, shift=.2),
+    "bedroom": dict(eye=W(395, 140, 385), look=W(170, 95, 110), lens=17, shift=.05),
+    "kids": dict(eye=W(1185, FL + 150, 730), look=W(1060, FL + 100, 250), lens=18, shift=.05),
+    "balcony": dict(eye=W(1170, FL + 160, 1035), look=W(300, FL + 130, 860), lens=20, shift=.05),
     # from the street side, at the entry
-    "entry": dict(eye=W(300, 125, -900), look=W(700, 125, 0), lens=24, shift=.2),
+    "entry": dict(eye=W(250, 140, -1250), look=W(700, 140, 0), lens=22, shift=.18),
 }
 
 os.makedirs(OUT, exist_ok=True)
