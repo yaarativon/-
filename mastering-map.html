@@ -115,11 +115,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 /* side cards */
 .col{top:178px;width:360px;display:flex;flex-direction:column;gap:24px}
-.card{background:var(--surface);border:1px solid var(--hairline);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+.card{background:var(--surface);border:1px solid var(--hairline);border-radius:14px;box-shadow:inset 0 0 0 5px var(--surface),inset 0 0 0 6px var(--hairline),var(--shadow);overflow:hidden}
 .card .bar{height:6px}
-.card .in{padding:16px 20px 18px}
+.card .in{padding:16px 22px 20px}
 .card .ch{display:flex;align-items:center;gap:12px}
-.card .ch svg{width:44px;height:44px;flex:none}
+.card .ch svg{width:56px;height:56px;flex:none}
 .card h3{margin:0;font:700 26px/32px var(--serif)}
 .card .ac{margin:0;font:600 13px/18px var(--sans);color:var(--muted)}
 .card p{margin:10px 0 0}
@@ -209,6 +209,11 @@ dialog::backdrop{background:rgba(43,34,25,.5)}
       <rect width="8" height="8" fill="var(--habar-tint)"/>
       <path d="M0 0V8" stroke="var(--habar)" stroke-width="1" opacity=".22"/>
     </pattern>
+    <filter id="stain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".0035 .005" numOctaves="4" seed="11"/>
+      <feColorMatrix values="0 0 0 0 .55  0 0 0 0 .42  0 0 0 0 .26  0 0 -1.6 0 .95"/>
+      <feComponentTransfer><feFuncA type="linear" slope=".35"/></feComponentTransfer>
+    </filter>
     <filter id="grain" x="0" y="0" width="100%" height="100%">
       <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch"/>
       <feColorMatrix values="0 0 0 0 .35  0 0 0 0 .25  0 0 0 0 .15  0 0 0 .55 0"/>
@@ -216,6 +221,7 @@ dialog::backdrop{background:rgba(43,34,25,.5)}
   </defs>
 
   <!-- paper grain + double-rule plate border with corner ornaments -->
+  <rect width="1800" height="1400" filter="url(#stain)" opacity=".5"/>
   <rect width="1800" height="1400" filter="url(#grain)" opacity=".18"/>
   <rect x="20" y="20" width="1760" height="1360" rx="6" fill="none" stroke="var(--sepia)" stroke-width="1.2" opacity=".55"/>
   <rect x="28" y="28" width="1744" height="1344" rx="3" fill="none" stroke="var(--sepia)" stroke-width=".6" opacity=".45"/>
@@ -230,6 +236,7 @@ dialog::backdrop{background:rgba(43,34,25,.5)}
   <rect class="draw" pathLength="1" x="600" y="520" width="600" height="600" fill="none" stroke="var(--sepia)" stroke-width="1.5" opacity=".55"/>
   <!-- circle with an astrolabe degree ring -->
   <circle cx="900" cy="780" r="330" fill="var(--plate)"/>
+  <g id="inscr" class="fade" style="animation-delay:1.2s"></g>
   <g id="ticks" class="fade" style="animation-delay:.9s" stroke="var(--sepia)" stroke-linecap="round"></g>
   <circle class="draw" pathLength="1" cx="900" cy="780" r="330" fill="none" stroke="var(--sepia)" stroke-width="2" transform="rotate(-90 900 780)"/>
   <circle class="fade" style="animation-delay:.9s" cx="900" cy="780" r="346" fill="none" stroke="var(--sepia)" stroke-width=".8" opacity=".6"/>
@@ -336,73 +343,158 @@ dialog::backdrop{background:rgba(43,34,25,.5)}
   <div class="chips" id="chipsM"></div>
 </section>
 
-<!-- ===== Medallion library: tint disc, engraved double ring, figure with sepia outline ===== -->
+<!-- ===== Medallion library: hand-coloured copper engravings (wash + hatching + ink line) ===== -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
+    <!-- watercolour wash: soft organic edge and pigment grain -->
+    <filter id="wc" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="3" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="1" seed="3" result="g"/>
+      <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -.45 1.12" result="ga"/>
+      <feComposite in="d" in2="ga" operator="in"/>
+    </filter>
+    <!-- engraving hatches -->
+    <pattern id="h1" width="3.2" height="3.2" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V3.2" stroke="var(--sepia-ink)" stroke-width=".7"/></pattern>
+    <pattern id="h2" width="3.2" height="3.2" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><path d="M0 0V3.2" stroke="var(--sepia-ink)" stroke-width=".7"/></pattern>
+    <pattern id="hz" width="3" height="3" patternUnits="userSpaceOnUse"><path d="M0 1.5H3" stroke="var(--sepia-ink)" stroke-width=".6"/></pattern>
+
     <g id="ring">
-      <circle cx="64" cy="64" r="62" fill="none" stroke="var(--sepia)" stroke-width="1.4"/>
-      <circle cx="64" cy="64" r="57" fill="none" stroke="var(--sepia)" stroke-width=".7" opacity=".7"/>
+      <circle cx="64" cy="64" r="62.5" fill="none" stroke="var(--sepia)" stroke-width="1.6"/>
+      <circle cx="64" cy="64" r="58" fill="none" stroke="var(--sepia)" stroke-width=".6"/>
+      <circle cx="64" cy="64" r="60.25" fill="none" stroke="var(--sepia)" stroke-width=".9" stroke-dasharray=".1 3.2" stroke-linecap="round"/>
     </g>
+
+    <!-- Higher Self: engraved sun -->
     <g id="i-atzmi">
-      <circle cx="64" cy="64" r="62" fill="var(--atzmi-tint)"/><use href="#ring"/>
-      <g stroke="var(--atzmi)" stroke-width="4" stroke-linecap="round">
-        <path d="M64 15V27M64 101V113M15 64H27M101 64H113M29.4 29.4L37.8 37.8M90.2 90.2L98.6 98.6M29.4 98.6L37.8 90.2M90.2 37.8L98.6 29.4"/>
-      </g>
-      <g stroke="var(--atzmi)" stroke-width="1.6" stroke-linecap="round" opacity=".7">
-        <path d="M82.7 18.8L79.3 27.1M108.2 45.3L100 48.7M108.2 82.7L100 79.3M82.7 109.2L79.3 100.9M45.3 109.2L48.7 100.9M19.8 82.7L28 79.3M19.8 45.3L28 48.7M45.3 18.8L48.7 27.1"/>
-      </g>
-      <circle cx="64" cy="64" r="27" fill="none" stroke="var(--atzmi)" stroke-width="2.2"/>
-      <circle cx="64" cy="64" r="19" fill="var(--atzmi)" stroke="var(--atzmi-ink)" stroke-width="1.6"/>
-      <path d="M55 58Q60 52 67 52" stroke="var(--eyewhite)" stroke-width="2.4" stroke-linecap="round" fill="none" opacity=".7"/>
+      <circle cx="64" cy="64" r="62" fill="var(--surface)"/>
+      <circle cx="64" cy="64" r="56" fill="var(--atzmi-tint)" filter="url(#wc)"/>
+      <g id="sunrays"></g>
+      <circle cx="64" cy="64" r="21" fill="var(--atzmi)" filter="url(#wc)"/>
+      <path d="M64 43A21 21 0 0 1 64 85A16 21 0 0 0 64 43Z" fill="url(#h1)" opacity=".45"/>
+      <circle cx="64" cy="64" r="21" fill="none" stroke="var(--atzmi-ink)" stroke-width="1.4"/>
+      <circle cx="64" cy="64" r="25.5" fill="none" stroke="var(--atzmi-ink)" stroke-width=".7" stroke-dasharray="1.2 2.2"/>
+      <path d="M53 57Q58 49 67 49" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".7"/>
+      <use href="#ring"/>
     </g>
+
+    <!-- Owl on a laurel branch -->
     <g id="i-yanshuf">
-      <circle cx="64" cy="64" r="62" fill="var(--yanshuf-tint)"/><use href="#ring"/>
-      <path d="M18 101Q64 92 112 100" fill="none" stroke="var(--sepia)" stroke-width="5" stroke-linecap="round"/>
-      <path d="M96 98Q102 92 108 93" fill="none" stroke="var(--sepia)" stroke-width="2.5" stroke-linecap="round"/>
-      <path d="M41 40L37 23L51 32Q64 27 77 32L91 23L87 40Q95 54 93 71Q91 96 64 97Q37 96 35 71Q33 54 41 40Z" fill="var(--yanshuf)" stroke="var(--yanshuf-ink)" stroke-width="2" stroke-linejoin="round"/>
-      <path d="M49 76Q64 68 79 76Q79 92 64 94Q49 92 49 76Z" fill="var(--eyewhite)" opacity=".22"/>
-      <path d="M55 80Q58 83 61 80M67 80Q70 83 73 80M58 87Q61 90 64 87Q67 90 70 87" stroke="var(--yanshuf-ink)" stroke-width="1.4" fill="none" stroke-linecap="round"/>
-      <circle cx="51" cy="53" r="12.5" fill="var(--eyewhite)" stroke="var(--yanshuf-ink)" stroke-width="1.6"/>
-      <circle cx="77" cy="53" r="12.5" fill="var(--eyewhite)" stroke="var(--yanshuf-ink)" stroke-width="1.6"/>
-      <circle cx="52" cy="54" r="6" fill="var(--eye)"/><circle cx="76" cy="54" r="6" fill="var(--eye)"/>
-      <circle cx="54" cy="52" r="1.8" fill="#fff"/><circle cx="78" cy="52" r="1.8" fill="#fff"/>
-      <path d="M60 63L68 63L64 72Z" fill="var(--atzmi)" stroke="var(--atzmi-ink)" stroke-width="1.2" stroke-linejoin="round"/>
-      <path d="M55 96V102M60 96V102M68 96V102M73 96V102" stroke="var(--atzmi-ink)" stroke-width="2.6" stroke-linecap="round"/>
-    </g>
-    <g id="i-lev">
-      <circle cx="64" cy="64" r="62" fill="var(--lev-tint)"/><use href="#ring"/>
-      <path d="M64 100C40 84 26 70 26 52C26 40 35 31 46 31C54 31 60 35 64 42C68 35 74 31 82 31C93 31 102 40 102 52C102 70 88 84 64 100Z" fill="var(--lev)" stroke="var(--sepia)" stroke-width="2.5" stroke-linejoin="round"/>
-      <path d="M64 92C48 81 37 71 35 58" stroke="var(--lev-ink)" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".7"/>
-      <ellipse cx="45" cy="47" rx="7" ry="4.5" transform="rotate(-35 45 47)" fill="#fff" opacity=".6"/>
-    </g>
-    <g id="i-shor">
-      <circle cx="64" cy="64" r="62" fill="var(--shor-tint)"/><use href="#ring"/>
-      <path d="M40 40Q22 38 18 22Q30 32 43 32" fill="var(--muzzle)" stroke="var(--sepia)" stroke-width="2.4" stroke-linejoin="round"/>
-      <path d="M88 40Q106 38 110 22Q98 32 85 32" fill="var(--muzzle)" stroke="var(--sepia)" stroke-width="2.4" stroke-linejoin="round"/>
-      <ellipse cx="28" cy="51" rx="11" ry="6" transform="rotate(20 28 51)" fill="var(--shor)" stroke="var(--shor-ink)" stroke-width="1.6"/>
-      <ellipse cx="100" cy="51" rx="11" ry="6" transform="rotate(-20 100 51)" fill="var(--shor)" stroke="var(--shor-ink)" stroke-width="1.6"/>
-      <path d="M40 38Q64 28 88 38Q94 60 86 78Q80 90 64 90Q48 90 42 78Q34 60 40 38Z" fill="var(--shor)" stroke="var(--shor-ink)" stroke-width="2" stroke-linejoin="round"/>
-      <path d="M56 38Q60 33 64 38Q68 33 72 38" stroke="var(--muzzle)" stroke-width="2" fill="none" stroke-linecap="round" opacity=".7"/>
-      <ellipse cx="64" cy="86" rx="22" ry="15" fill="var(--muzzle)" stroke="var(--sepia)" stroke-width="1.8"/>
-      <ellipse cx="56" cy="87" rx="3.2" ry="4.2" fill="var(--axis)"/><ellipse cx="72" cy="87" rx="3.2" ry="4.2" fill="var(--axis)"/>
-      <path d="M58 96Q64 99 70 96" stroke="var(--sepia)" stroke-width="1.6" fill="none" stroke-linecap="round"/>
-      <path d="M46 59Q52 63 58 59M70 59Q76 63 82 59" fill="none" stroke="var(--eyewhite)" stroke-width="3" stroke-linecap="round"/>
-    </g>
-    <g id="i-pil">
-      <circle cx="64" cy="64" r="62" fill="var(--pil-tint)"/><use href="#ring"/>
-      <path d="M16 98H112" stroke="var(--sepia)" stroke-width="2.5" stroke-linecap="round"/>
-      <g fill="var(--pil)" stroke="var(--pil-ink)" stroke-width="1.6">
-        <rect x="41" y="72" width="11" height="26" rx="4"/><rect x="56" y="72" width="11" height="26" rx="4"/>
-        <rect x="76" y="72" width="11" height="26" rx="4"/><rect x="91" y="72" width="11" height="26" rx="4"/>
-        <ellipse cx="72" cy="65" rx="34" ry="22"/>
+      <circle cx="64" cy="64" r="62" fill="var(--surface)"/>
+      <circle cx="64" cy="64" r="56" fill="var(--yanshuf-tint)" filter="url(#wc)"/>
+      <!-- branch -->
+      <path d="M14 102Q60 92 114 99" fill="none" stroke="var(--sepia)" stroke-width="5.5" stroke-linecap="round"/>
+      <path d="M14 102Q60 92 114 99" fill="none" stroke="url(#h1)" stroke-width="5.5" stroke-linecap="round"/>
+      <path d="M98 97Q104 88 112 88Q106 96 98 97Z M26 100Q20 92 13 93Q18 100 26 100Z" fill="var(--pil)" stroke="var(--pil-ink)" stroke-width=".9"/>
+      <!-- body -->
+      <path d="M40 40L35 20Q44 26 51 31Q64 26 77 31Q84 26 93 20L88 40Q97 55 94 72Q90 97 64 98Q38 97 34 72Q31 55 40 40Z" fill="var(--yanshuf)" filter="url(#wc)"/>
+      <path d="M34 72Q31 55 40 40L44 52Q38 66 42 82Q47 94 56 97Q38 94 34 72Z" fill="url(#h1)" opacity=".7"/>
+      <path d="M94 72Q97 55 88 40L84 52Q90 66 86 82Q81 94 72 97Q90 94 94 72Z" fill="url(#h2)" opacity=".7"/>
+      <path d="M40 40L35 20Q44 26 51 31Q64 26 77 31Q84 26 93 20L88 40Q97 55 94 72Q90 97 64 98Q38 97 34 72Q31 55 40 40Z" fill="none" stroke="var(--yanshuf-ink)" stroke-width="1.5" stroke-linejoin="round"/>
+      <!-- breast feathers -->
+      <path d="M50 76Q64 68 78 76Q78 93 64 95Q50 93 50 76Z" fill="var(--surface)" opacity=".45"/>
+      <g fill="none" stroke="var(--yanshuf-ink)" stroke-width="1" stroke-linecap="round">
+        <path d="M54 78q2.5 3 5 0M61.5 78q2.5 3 5 0M69 78q2.5 3 5 0"/>
+        <path d="M57.5 84q2.5 3 5 0M65 84q2.5 3 5 0"/>
+        <path d="M54 84q2 2.6 3.5 0M70.5 84q2 2.6 3.5 0M61.5 90q2.5 3 5 0"/>
       </g>
-      <path d="M105 60Q113 66 110 76" fill="none" stroke="var(--pil-ink)" stroke-width="2.4" stroke-linecap="round"/>
-      <path d="M25 58Q19 74 23 88Q25 95 32 92" fill="none" stroke="var(--pil-ink)" stroke-width="11" stroke-linecap="round"/>
-      <path d="M25 58Q19 74 23 88Q25 95 32 92" fill="none" stroke="var(--pil)" stroke-width="7.5" stroke-linecap="round"/>
-      <circle cx="40" cy="54" r="19" fill="var(--pil)" stroke="var(--pil-ink)" stroke-width="1.6"/>
-      <path d="M45 40Q61 38 61 56Q61 71 48 71Q42 62 45 40Z" fill="var(--pil)" stroke="var(--pil-ink)" stroke-width="1.6"/>
-      <path d="M31 62Q26 66 30 70" stroke="var(--eyewhite)" stroke-width="3" fill="none" stroke-linecap="round"/>
-      <circle cx="34" cy="50" r="2.6" fill="var(--eye)"/>
+      <!-- facial discs -->
+      <circle cx="51" cy="52" r="14.5" fill="var(--surface)" opacity=".35"/>
+      <circle cx="77" cy="52" r="14.5" fill="var(--surface)" opacity=".35"/>
+      <circle cx="51" cy="52" r="14.5" fill="none" stroke="var(--yanshuf-ink)" stroke-width=".8" stroke-dasharray="1 1.6"/>
+      <circle cx="77" cy="52" r="14.5" fill="none" stroke="var(--yanshuf-ink)" stroke-width=".8" stroke-dasharray="1 1.6"/>
+      <circle cx="51" cy="52" r="10" fill="#F5E7C6" stroke="var(--yanshuf-ink)" stroke-width="1.3"/>
+      <circle cx="77" cy="52" r="10" fill="#F5E7C6" stroke="var(--yanshuf-ink)" stroke-width="1.3"/>
+      <circle cx="51" cy="53" r="6.4" fill="#D4A13A"/><circle cx="77" cy="53" r="6.4" fill="#D4A13A"/>
+      <circle cx="51" cy="53.5" r="4" fill="#2B2219"/><circle cx="77" cy="53.5" r="4" fill="#2B2219"/>
+      <circle cx="52.8" cy="51.6" r="1.5" fill="#fff"/><circle cx="78.8" cy="51.6" r="1.5" fill="#fff"/>
+      <path d="M42 45Q51 41 59 46M69 46Q77 41 86 45" fill="none" stroke="var(--yanshuf-ink)" stroke-width="1.1" stroke-linecap="round"/>
+      <path d="M60.5 61L67.5 61L64 70Z" fill="#D4A13A" stroke="#80591A" stroke-width="1" stroke-linejoin="round"/>
+      <!-- talons -->
+      <path d="M54 95v6M58 95.5v6M70 95.5v6M74 95v6" stroke="#80591A" stroke-width="2.2" stroke-linecap="round"/>
+      <use href="#ring"/>
+    </g>
+
+    <!-- Heart with a sprig -->
+    <g id="i-lev">
+      <circle cx="64" cy="64" r="62" fill="var(--surface)"/>
+      <circle cx="64" cy="64" r="56" fill="var(--lev-tint)" filter="url(#wc)"/>
+      <path d="M64 99C40 83 25 69 25 51C25 39 34 30 45.5 30C54 30 60 34.5 64 41.5C68 34.5 74 30 82.5 30C94 30 103 39 103 51C103 69 88 83 64 99Z" fill="var(--lev)" filter="url(#wc)"/>
+      <path d="M103 51C103 69 88 83 64 99C82 82 93 70 95 54C96 46 93 38 87 33C96 35 103 42 103 51Z" fill="url(#h2)" opacity=".75"/>
+      <path d="M64 99C52 91 42 83 36 74C46 81 55 86 64 88C73 86 82 81 92 74C86 83 76 91 64 99Z" fill="url(#h1)" opacity=".55"/>
+      <path d="M64 99C40 83 25 69 25 51C25 39 34 30 45.5 30C54 30 60 34.5 64 41.5C68 34.5 74 30 82.5 30C94 30 103 39 103 51C103 69 88 83 64 99Z" fill="none" stroke="var(--lev-ink)" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M33 48Q35 38 45 36" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".75"/>
+      <circle cx="35" cy="54" r="1.8" fill="#fff" opacity=".75"/>
+      <!-- small olive sprig -->
+      <path d="M48 108Q64 102 80 108" fill="none" stroke="var(--sepia)" stroke-width="1.3" stroke-linecap="round"/>
+      <path d="M56 105.5q-5-5-10-3q4 5 10 3zM72 105.5q5-5 10-3q-4 5-10 3zM64 103.5q0-6 4-8q1 5-4 8z" fill="var(--pil)" stroke="var(--pil-ink)" stroke-width=".7"/>
+      <use href="#ring"/>
+    </g>
+
+    <!-- Calm, sated bull, front view -->
+    <g id="i-shor">
+      <circle cx="64" cy="64" r="62" fill="var(--surface)"/>
+      <circle cx="64" cy="64" r="56" fill="var(--shor-tint)" filter="url(#wc)"/>
+      <!-- horns -->
+      <path d="M41 38Q26 37 20 22Q19 18 22 19Q28 30 43 31Z" fill="#EDE3D0" stroke="var(--sepia)" stroke-width="1.3" stroke-linejoin="round"/>
+      <path d="M87 38Q102 37 108 22Q109 18 106 19Q100 30 85 31Z" fill="#EDE3D0" stroke="var(--sepia)" stroke-width="1.3" stroke-linejoin="round"/>
+      <path d="M26 30q3-1 4-4M31 33q3-1 3.5-4M102 30q-3-1-4-4M97 33q-3-1-3.5-4" stroke="var(--sepia)" stroke-width=".8" fill="none"/>
+      <!-- ears -->
+      <path d="M40 46Q26 52 17 46Q26 38 40 41Z" fill="var(--shor)" filter="url(#wc)"/>
+      <path d="M88 46Q102 52 111 46Q102 38 88 41Z" fill="var(--shor)" filter="url(#wc)"/>
+      <path d="M40 46Q26 52 17 46Q26 38 40 41Z M88 46Q102 52 111 46Q102 38 88 41Z" fill="none" stroke="var(--shor-ink)" stroke-width="1.2"/>
+      <path d="M36 44Q28 47 22 45.5M92 44Q100 47 106 45.5" stroke="#E4C9BC" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <!-- head -->
+      <path d="M40 36Q64 26 88 36Q94 58 87 77Q81 90 64 90Q47 90 41 77Q34 58 40 36Z" fill="var(--shor)" filter="url(#wc)"/>
+      <path d="M40 36Q34 58 41 77Q45 86 53 89Q44 72 46 54Q47 44 52 33Q44 33 40 36Z" fill="url(#h1)" opacity=".7"/>
+      <path d="M88 36Q94 58 87 77Q83 86 75 89Q84 72 82 54Q81 44 76 33Q84 33 88 36Z" fill="url(#h2)" opacity=".7"/>
+      <path d="M40 36Q64 26 88 36Q94 58 87 77Q81 90 64 90Q47 90 41 77Q34 58 40 36Z" fill="none" stroke="var(--shor-ink)" stroke-width="1.5" stroke-linejoin="round"/>
+      <!-- forelock curls -->
+      <g fill="none" stroke="#E4E0DA" stroke-width="1.3" stroke-linecap="round" opacity=".85">
+        <path d="M55 36q-3 4 1 6q4 1 3-3M64 34q-3 4 1 6q4 1 3-3M73 36q-3 4 1 6q4 1 3-3M59.5 42q-3 4 1 6q4 1 3-3M68.5 42q-3 4 1 6q4 1 3-3"/>
+      </g>
+      <!-- peaceful closed eyes -->
+      <path d="M45 58Q51 63 57 58M71 58Q77 63 83 58" fill="none" stroke="#F6EFE2" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M47 61l-1 2.5M51 62.3v2.6M55 61l1 2.5M73 61l-1 2.5M77 62.3v2.6M81 61l1 2.5" stroke="#F6EFE2" stroke-width="1" stroke-linecap="round"/>
+      <!-- muzzle -->
+      <ellipse cx="64" cy="85" rx="21" ry="14" fill="#D9CBB2" filter="url(#wc)"/>
+      <path d="M43 86Q47 98 64 99Q81 98 85 86Q80 95 64 95Q48 95 43 86Z" fill="url(#h1)" opacity=".5"/>
+      <ellipse cx="64" cy="85" rx="21" ry="14" fill="none" stroke="var(--sepia)" stroke-width="1.3"/>
+      <path d="M53 83q2-4 5 0q-1 4-5 0zM75 83q-2-4-5 0q1 4 5 0z" fill="#5A4A38"/>
+      <path d="M57 93Q64 96 71 93" fill="none" stroke="var(--sepia)" stroke-width="1.2" stroke-linecap="round"/>
+      <use href="#ring"/>
+    </g>
+
+    <!-- Elephant in profile -->
+    <g id="i-pil">
+      <circle cx="64" cy="64" r="62" fill="var(--surface)"/>
+      <circle cx="64" cy="64" r="56" fill="var(--pil-tint)" filter="url(#wc)"/>
+      <path d="M12 99H116" stroke="var(--sepia)" stroke-width="1.4" stroke-linecap="round"/>
+      <path d="M20 99l2-4 1.5 4M108 99l1.5-5 2 5M100 99l1-3 1.5 3" stroke="var(--pil-ink)" stroke-width=".9" fill="none"/>
+      <!-- far legs -->
+      <path d="M58 76h10v21q-5 2-10 0Z M92 76h10v21q-5 2-10 0Z" fill="var(--pil)" opacity=".75" filter="url(#wc)"/>
+      <path d="M58 76h10v21q-5 2-10 0Z M92 76h10v21q-5 2-10 0Z" fill="url(#h1)" opacity=".55"/>
+      <!-- body -->
+      <path d="M44 56Q50 40 74 40Q100 40 106 58Q110 72 102 80L102 98Q96 100 90 98L89 84Q74 88 60 84L54 98Q48 100 42 98L43 78Q38 68 44 56Z" fill="var(--pil)" filter="url(#wc)"/>
+      <path d="M106 58Q110 72 102 80L102 98Q96 100 90 98L89 84Q74 88 60 84L57 92Q66 80 84 80Q100 79 103 66Z" fill="url(#h2)" opacity=".7"/>
+      <path d="M44 56Q50 40 74 40Q100 40 106 58Q110 72 102 80L102 98Q96 100 90 98L89 84Q74 88 60 84L54 98Q48 100 42 98L43 78Q38 68 44 56Z" fill="none" stroke="var(--pil-ink)" stroke-width="1.4" stroke-linejoin="round"/>
+      <path d="M106 60Q113 66 111 76" fill="none" stroke="var(--pil-ink)" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M110 75l2 3" stroke="var(--pil-ink)" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M43 97h10M91 97h10" stroke="#EDE3D0" stroke-width="1.4" stroke-dasharray="2 1.4"/>
+      <!-- head + trunk -->
+      <path d="M48 50Q40 36 28 40Q18 44 18 58Q18 66 22 74Q24 86 20 92Q19 96 23 96Q28 95 29 88Q31 78 33 70Q40 72 46 66Z" fill="var(--pil)" filter="url(#wc)"/>
+      <path d="M22 74Q24 86 20 92Q19 96 23 96Q28 95 29 88Q31 78 33 70Q28 72 22 74Z" fill="url(#h1)" opacity=".6"/>
+      <path d="M48 50Q40 36 28 40Q18 44 18 58Q18 66 22 74Q24 86 20 92Q19 96 23 96Q28 95 29 88Q31 78 33 70Q40 72 46 66Z" fill="none" stroke="var(--pil-ink)" stroke-width="1.4" stroke-linejoin="round"/>
+      <path d="M21 78q3 1 6 0M22 83q3 1 5.5 0M22 88q2.5 1 5 0" stroke="var(--pil-ink)" stroke-width=".8" fill="none"/>
+      <!-- ear -->
+      <path d="M40 44Q56 38 60 52Q62 66 50 70Q42 70 40 62Z" fill="var(--pil)" filter="url(#wc)"/>
+      <path d="M40 44Q56 38 60 52Q62 66 50 70Q42 70 40 62Z" fill="url(#hz)" opacity=".35"/>
+      <path d="M40 44Q56 38 60 52Q62 66 50 70Q42 70 40 62Z" fill="none" stroke="var(--pil-ink)" stroke-width="1.3"/>
+      <!-- tusk + eye -->
+      <path d="M30 70Q27 78 21 79Q27 74 27 69Z" fill="#FBF7EF" stroke="var(--sepia)" stroke-width=".9"/>
+      <path d="M28 54q3-3 6 0" fill="none" stroke="#2B2219" stroke-width="1.4" stroke-linecap="round"/>
+      <circle cx="31" cy="55.6" r="1.6" fill="#2B2219"/>
+      <use href="#ring"/>
     </g>
   </defs>
 </svg>
@@ -513,6 +605,34 @@ for (let a = 0; a < 360; a += 5) {
   t += `<line x1="${900 + r1*Math.cos(r)}" y1="${780 + r1*Math.sin(r)}" x2="${900 + r2*Math.cos(r)}" y2="${780 + r2*Math.sin(r)}" stroke-width="${long ? 1.4 : .8}" opacity="${long ? .75 : .5}"/>`;
 }
 document.getElementById("ticks").innerHTML = t;
+
+/* engraved sun: wavy flame rays alternating with fine straight rays */
+let rays = "";
+for (let i = 0; i < 16; i++) {
+  const a = i * Math.PI / 8, c = Math.cos(a), sn = Math.sin(a), px = -sn, py = c;
+  if (i % 2 === 0) {
+    const r0 = 26, r1 = 52, w = 6;
+    const P = (r, o) => `${(64 + c*r + px*o).toFixed(1)} ${(64 + sn*r + py*o).toFixed(1)}`;
+    rays += `<path d="M${P(r0,w)}Q${P(39,-3)} ${P(r1,0)}Q${P(39,3)} ${P(r0,-w)}Z" fill="var(--atzmi)" stroke="var(--atzmi-ink)" stroke-width=".9" stroke-linejoin="round"/>`;
+  } else {
+    rays += `<line x1="${(64+c*28).toFixed(1)}" y1="${(64+sn*28).toFixed(1)}" x2="${(64+c*48).toFixed(1)}" y2="${(64+sn*48).toFixed(1)}" stroke="var(--atzmi-ink)" stroke-width="1" stroke-linecap="round"/>`;
+    rays += `<circle cx="${(64+c*50.5).toFixed(1)}" cy="${(64+sn*50.5).toFixed(1)}" r="1.3" fill="var(--atzmi-ink)"/>`;
+  }
+}
+document.getElementById("sunrays").innerHTML = rays;
+
+/* inscriptions engraved along the outer ring, each beside its cluster */
+const INS = [["lev", 26, "להרגיש ביחד, ולא רק להיות ביחד"], ["pil", 116, "פעולה יעילה למטרה"],
+             ["shor", 206, "שידור גבולות וריסון"], ["yanshuf", 296, "חוכמה · ידע · ערכים · מעוף"]];
+let ins = "";
+INS.forEach(([k, deg, txt], i) => {
+  const R = 357, span = 46, a0 = (deg - span/2) * Math.PI/180, a1 = (deg + span/2) * Math.PI/180;
+  const bottom = Math.sin(deg * Math.PI/180) > 0, r = bottom ? R + 9 : R;
+  const p = a => `${(900 + r*Math.cos(a)).toFixed(1)} ${(780 + r*Math.sin(a)).toFixed(1)}`;
+  const d = bottom ? `M${p(a1)}A${r} ${r} 0 0 0 ${p(a0)}` : `M${p(a0)}A${r} ${r} 0 0 1 ${p(a1)}`;
+  ins += `<path id="ip${i}" d="${d}" fill="none"/><text font-family="Frank Ruhl Libre, serif" font-size="14" letter-spacing="1.2" fill="var(--${k}-ink)"><textPath href="#ip${i}" startOffset="50%" text-anchor="middle">${txt}</textPath></text>`;
+});
+document.getElementById("inscr").innerHTML = ins;
 
 /* Vitruvian figure: each limb is a wide sepia stroke under a narrower plate-coloured one, giving a clean contour */
 const L = [
