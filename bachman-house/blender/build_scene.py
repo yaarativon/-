@@ -15,6 +15,7 @@ ap.add_argument("--views", default="garden_eye")
 ap.add_argument("--res", type=int, default=1600)
 ap.add_argument("--samples", type=int, default=128)
 ap.add_argument("--tag", default="v01")
+ap.add_argument("--style", default="tuscan_japandi", choices=["tuscan_japandi", "tuscan_nordic"])
 ap.add_argument("--no-render", action="store_true")
 A = ap.parse_args(sys.argv[1:] if "--" not in sys.argv else sys.argv[sys.argv.index("--") + 1:])
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -134,6 +135,20 @@ material("soil", "#5c4a36", "#7a6449", 1.0, scale=20, bump=.6)
 material("sage", "#a3ae92", None, .95, sheen=.5)
 material("reed", "#bfa071", "#d8bf91", .9, pat="wood", scale=8, bump=0)
 material("mesh", "#bfb6a6", None, .9)
+material("frame", "#5e2c16", "#9a5228", .65, scale=6, bump=.3, metal=.35, rough2=.85)   # window profiles
+material("boards", "#c9b08c", "#dccaa8", .8, pat="brick", scale=3, bump=.5, extra=brick(.14, 4.0, .004, 0))
+
+if A.style == "tuscan_nordic":
+    # Tuscan base (stone, terracotta, olive & cypress) + Nordic upper volume: pale vertical timber,
+    # near-white lime plaster, thin dark-bronze profiles, lighter oak inside.
+    for k in ("wall", "frame", "oak", "woak", "parq", "tile", "boards"): MATS.pop(k)
+    material("wall", "#ece7de", "#f5f2ec", .92, scale=3, bump=.2)
+    material("frame", "#231f1b", "#3a322a", .4, scale=6, bump=.05, metal=.6)
+    material("oak", "#d2b48e", "#e0c8a6", .55, pat="wood", scale=2.2, bump=0)
+    material("woak", "#e8dcc8", "#f1e8d9", .5, pat="wood", scale=2.2, bump=0)
+    material("parq", "#dcc29e", "#e9d6b6", .45, pat="wood", scale=2.0, bump=0, coat=.2)
+    material("tile", "#9a5a3e", "#b98063", .75, pat="brick", scale=5, bump=1.0, extra=brick(.30, .38, .015, .5))
+    material("boards", "#cdbd a3".replace(" ", ""), "#e2d6c1", .85, pat="brick", scale=3, bump=.6, extra=brick(.12, 4.0, .005, 0))
 material("far", "#3e5a26", "#6f8f42", .7, pat="voronoi", scale=18, bump=.9)
 material("far2", "#4f6c2e", "#86a052", .7, pat="voronoi", scale=18, bump=.9)
 material("grassfx", "#55702f", None, 1.0)
@@ -205,7 +220,7 @@ def seg(L, H, axis, f0, f1, frm, to, ops=()):
 
 def build_walls(L, base, layer):
     for (x0, x1, z0, z1, y0, y1, k) in L:
-        box(x0, z0, x1, z1, base + y0, base + y1, {"w": "wall", "g": "glass", "f": "corten"}[k], layer)
+        box(x0, z0, x1, z1, base + y0, base + y1, {"w": "wall", "g": "glass", "f": "frame"}[k], layer)
 
 D = lambda a, b, t, **k: dict(a=a, b=b, t=t, **k)
 # ================= GROUND FLOOR
@@ -275,6 +290,13 @@ sf("z", 606, 618, 196, 606, [D(500, 585, "door")])
 sf("x", 606, 618, 618, 913)
 sf("z", 913, 925, 196, 753, [D(640, 725, "door")])
 build_walls(PF, FL, "first")
+if A.style == "tuscan_nordic":   # vertical timber cladding on the outer faces of the upper floor, openings kept
+    for (x0, x1, z0, z1, y0, y1, k) in PF:
+        if k != "w": continue
+        if (x0, x1) == (0, 25): box(-3, z0, 0, z1, FL + y0, FL + y1, "boards", "first")
+        elif (x0, x1) == (1210, 1235): box(1235, z0, 1238, z1, FL + y0, FL + y1, "boards", "first")
+        elif (z0, z1) == (753, 778): box(x0, 778, x1, 781, FL + y0, FL + y1, "boards", "first")
+        elif (z0, z1) in ((112, 137), (171, 196)): box(x0, z0 - 3, x1, z0, FL + y0, FL + y1, "boards", "first")
 
 LAYER[0] = "first"
 box(0, 0, 452, 1066, HF, FL, "concrete"); box(615, 0, 1235, 1066, HF, FL, "concrete")
@@ -287,7 +309,7 @@ box(452, 452, 615, 456, FL, FL + 100, "glass"); box(450, 300, 454, 454, FL, FL +
 box(627, 0, 1235, 12, FL, FL + 100, "wall"); box(1222, 0, 1235, 171, FL, FL + 100, "wall")
 box(640, 14, 1215, 48, FL, FL + 55, "concrete")
 for x in range(670, 1210, 60): ball(x, 31, 26, FL + 70, "leaf" if x % 120 else "leaf2")
-box(0, 1052, 1235, 1066, FL, FL + 105, "glass"); box(0, 1050, 1235, 1066, FL + 100, FL + 105, "corten")
+box(0, 1052, 1235, 1066, FL, FL + 105, "glass"); box(0, 1050, 1235, 1066, FL + 100, FL + 105, "frame")
 box(0, 778, 12, 1066, FL, FL + 105, "wall"); box(1223, 778, 1235, 1066, FL, FL + 105, "wall")
 box(394, 790, 402, 1040, FL, FL + 200, "woak")
 box(15, 886, 192, 1046, FL, FL + 120, "concrete")
@@ -337,7 +359,7 @@ for xw in (0, 1210):
     v = [W(xw, EV + y, z) for (z, y) in prof] + [W(xw + 25, EV + y, z) for (z, y) in prof]
     n = len(prof)
     faces = [tuple(range(n))[::-1], tuple(range(n, 2 * n))] + [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)]
-    add_geo("wall", v, faces)
+    add_geo("boards" if A.style == "tuscan_nordic" else "wall", v, faces)
 box(440, 0, 627, 137, EV, EV + 20, "concrete")
 
 # ================= SITE
