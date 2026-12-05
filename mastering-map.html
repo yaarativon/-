@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<!--
+  מפת הסמכות השלמה – מודל "הסמכות השלמה" (MASTERING)
+  © אריה טבעון. כל הזכויות שמורות.
+-->
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מפת הסמכות השלמה</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Frank+Ruhl+Libre:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: חם, מכבד, עמוק ונגיש – מפה של ספר עיון ישן ולא ממשק טכנולוגי
+   IDEA: לוח קלף של מפה עתיקה – האדם הוויטרובי בתוך המעגל והריבוע, וסביבו ארבעת האשכולות
+   PICTURE: ה-SVG של המעגל, הריבוע, הצירים והסמלים – הוא עצמו הממשק
+   COLOUR and TYPE: קלף וספיה, חמישה צבעי אשכול; Frank Ruhl Libre לכותרות, Assistant לגוף
+   LAYOUT: קנבס 1800×1400 שמתכווץ לרוחב המסך; מתחת ל-900px הכרטיסים יורדים לעמודה אחת */
+:root{
+  --ground:#F6EFE2;--surface:#FBF7EF;--surface-sunk:#EDE3D0;--ink:#2B2219;--muted:#6B5D4E;--hairline:#D9CBB2;--sepia:#8C6E4A;--axis:#5A4A38;
+  --lev:#C0533F;--lev-ink:#A3412E;--lev-tint:#F3DCD3;
+  --yanshuf:#3B6EA0;--yanshuf-ink:#2B5784;--yanshuf-tint:#DCE6F0;
+  --pil:#5C7A42;--pil-ink:#4C6936;--pil-tint:#E2E9D6;
+  --shor:#5A554D;--shor-ink:#4A4640;--shor-tint:#E4E0DA;
+  --atzmi:#D4A13A;--atzmi-ink:#80591A;--atzmi-tint:#F5E7C6;
+  --habar:#A3261C;--habar-tint:#F6DAD5;
+  --sepia-ink:#5A4A38;--sepia-tint:#EDE3D0;
+  --shadow:0 1px 2px rgba(60,40,20,.08),0 6px 18px rgba(60,40,20,.08);
+  --shadow-lg:0 2px 4px rgba(60,40,20,.12),0 18px 48px rgba(60,40,20,.22);
+  --serif:"Frank Ruhl Libre","David Libre",Georgia,serif;
+  --sans:"Assistant","Segoe UI",Arial,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --ground:#1C1813;--surface:#26211A;--surface-sunk:#2F2820;--ink:#F2EADC;--muted:#B8A992;--hairline:#4A4034;--sepia:#B8946A;--axis:#C9B497;
+  --lev:#D9735E;--lev-ink:#E8907C;--lev-tint:#3A2620;
+  --yanshuf:#5E8FC2;--yanshuf-ink:#8DB6DE;--yanshuf-tint:#1F2B38;
+  --pil:#7E9C62;--pil-ink:#A9C48E;--pil-tint:#252E1D;
+  --shor:#8A8378;--shor-ink:#C9C1B5;--shor-tint:#2D2A26;
+  --atzmi:#E0B65A;--atzmi-ink:#E3BE6E;--atzmi-tint:#3A3020;
+  --habar:#F08A80;--habar-tint:#3A1E1B;--sepia-ink:#C9B497;--sepia-tint:#2F2820;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 18px rgba(0,0,0,.3);--shadow-lg:0 2px 4px rgba(0,0,0,.4),0 18px 48px rgba(0,0,0,.55);
+  color-scheme:dark;
+}
+:root:not([data-theme=light]) #vitruvian{opacity:.18}}
+:root[data-theme=dark] #vitruvian{opacity:.18}
+:root[data-theme=dark]{
+  --ground:#1C1813;--surface:#26211A;--surface-sunk:#2F2820;--ink:#F2EADC;--muted:#B8A992;--hairline:#4A4034;--sepia:#B8946A;--axis:#C9B497;
+  --lev:#D9735E;--lev-ink:#E8907C;--lev-tint:#3A2620;
+  --yanshuf:#5E8FC2;--yanshuf-ink:#8DB6DE;--yanshuf-tint:#1F2B38;
+  --pil:#7E9C62;--pil-ink:#A9C48E;--pil-tint:#252E1D;
+  --shor:#8A8378;--shor-ink:#C9C1B5;--shor-tint:#2D2A26;
+  --atzmi:#E0B65A;--atzmi-ink:#E3BE6E;--atzmi-tint:#3A3020;
+  --habar:#F08A80;--habar-tint:#3A1E1B;--sepia-ink:#C9B497;--sepia-tint:#2F2820;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 18px rgba(0,0,0,.3);--shadow-lg:0 2px 4px rgba(0,0,0,.4),0 18px 48px rgba(0,0,0,.55);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font:400 15px/23px var(--sans);overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--yanshuf);outline-offset:3px;border-radius:8px}
+.en{unicode-bidi:isolate;direction:ltr;display:inline-block}
+
+/* ---------- canvas ---------- */
+#wrap{position:relative;width:100%;overflow:hidden}
+#stage{position:absolute;top:0;right:0;width:1800px;height:1400px;transform-origin:top right}
+#art{position:absolute;inset:0;width:1800px;height:1400px}
+.abs{position:absolute}
+
+.head{top:40px;right:64px;width:900px;text-align:right}
+.head h1{margin:0;font:700 56px/60px var(--serif);letter-spacing:-.5px}
+.head p{margin:10px 0 0;color:var(--muted);font-size:16px;line-height:24px}
+.credit{top:46px;left:40px;width:560px;color:var(--muted);font:600 13px/18px var(--sans)}
+.credit b{color:var(--ink)}
+.tools{top:84px;left:40px;display:flex;gap:8px}
+.chip{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--hairline);background:var(--surface);font:600 13px/18px var(--sans);color:var(--muted)}
+.chip[aria-pressed=true]{color:var(--ink);border-color:var(--sepia)}
+
+/* symbols */
+.sym{display:flex;align-items:center;gap:12px;padding:0;border:0;background:none;direction:ltr;border-radius:999px}
+.sym svg{width:128px;height:128px;flex:none;transition:transform .25s ease}
+.sym:hover svg,.sym:focus-visible svg{transform:scale(1.06)}
+.sym .nm{direction:rtl;text-align:right;font:700 26px/30px var(--serif)}
+.sym .nm small{display:block;font:400 13px/18px var(--sans);color:var(--muted)}
+.sym.below{flex-direction:column;gap:4px}
+.sym.below .nm{text-align:center}
+
+/* axis labels */
+.ax{min-height:44px;padding:4px 10px;border:0;background:none;color:var(--muted);font:600 13px/18px var(--sans);border-radius:6px;white-space:nowrap}
+.ax:hover{background:var(--surface-sunk);color:var(--ink)}
+
+/* combination tags */
+.tag{width:150px;min-height:56px;border-radius:999px;border:1.5px solid var(--hairline);background:var(--surface);box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 10px}
+.tag b{font:700 14px/20px var(--sans)}
+.tag span{font:400 12px/16px var(--sans);color:var(--muted)}
+.tag:hover{border-color:var(--sepia)}
+
+.master{top:812px;left:790px;width:220px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--atzmi);background:var(--atzmi-tint);text-align:center;box-shadow:var(--shadow)}
+.master b{display:block;font:700 20px/26px var(--serif);color:var(--atzmi-ink)}
+.master span{display:block;font:400 12px/16px var(--sans);color:var(--ink);margin-top:2px}
+
+.habar{top:1040px;left:404px;width:236px;height:104px;border-radius:14px;border:0;background:none;padding:10px 14px;text-align:right;color:var(--habar)}
+.habar b{display:block;font:700 14px/20px var(--sans)}
+.habar span{display:block;font:400 12px/16px var(--sans);color:var(--ink)}
+
+.swing{top:1306px;left:0;width:1800px;display:flex;justify-content:center;gap:24px}
+.sw{max-width:520px;min-height:56px;padding:10px 18px;border-radius:14px;border:1px solid var(--hairline);background:var(--surface);box-shadow:var(--shadow);text-align:right;display:flex;gap:12px;align-items:center}
+.sw .dot{flex:none;width:12px;height:12px;border-radius:999px}
+.sw b{font:700 15px/20px var(--sans)}
+.sw span{font:400 14px/20px var(--sans);color:var(--muted)}
+
+/* cards */
+.col{top:170px;width:360px;display:flex;flex-direction:column;gap:24px}
+.card{background:var(--surface);border:1px solid var(--hairline);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+.card .bar{height:6px}
+.card .in{padding:16px 20px 18px}
+.card h3{margin:0;font:700 26px/32px var(--serif)}
+.card .ac{margin:2px 0 8px;font:600 13px/18px var(--sans);color:var(--muted)}
+.card p{margin:0}
+.card q,.card .q{display:block;margin:10px 0 0;font:400 16px/24px var(--serif);color:var(--muted);quotes:none}
+.card .draft{display:inline-block;margin-top:10px;padding:2px 8px;border-radius:6px;background:var(--atzmi-tint);color:var(--atzmi-ink);font:600 12px/18px var(--sans)}
+.more{margin-top:12px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--hairline);background:var(--ground);font:600 14px/20px var(--sans)}
+.more:hover{border-color:var(--sepia)}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+
+/* mobile list */
+#mob{display:none;padding:24px 16px 48px}
+#mob h2{font:700 22px/28px var(--serif);margin:32px 0 12px}
+#mob .col{position:static;width:auto}
+#mob .mhead h1{margin:0;font:700 34px/38px var(--serif)}
+#mob .mhead p{margin:8px 0 0;color:var(--muted)}
+#mob .mcredit{margin-top:12px;font:600 13px/18px var(--sans);color:var(--muted)}
+#mob .chips{display:flex;flex-wrap:wrap;gap:8px}
+.mc{min-height:44px;padding:6px 14px;border-radius:999px;border:1px solid var(--hairline);background:var(--surface);font:600 14px/20px var(--sans);display:inline-flex;align-items:center;gap:8px}
+.mc i{width:10px;height:10px;border-radius:999px;display:inline-block}
+
+/* dialog */
+dialog{padding:0;border:0;border-radius:28px;width:680px;max-width:calc(100vw - 32px);max-height:calc(100vh - 48px);background:var(--surface);color:var(--ink);box-shadow:var(--shadow-lg);overflow:auto}
+dialog::backdrop{background:rgba(43,34,25,.45)}
+.dbar{height:10px}
+.din{padding:28px 40px 28px}
+.dtop{display:flex;align-items:flex-start;gap:16px}
+.dtop>div{flex:1}
+#dt{margin:0;font:700 36px/42px var(--serif)}
+#ds{margin:6px 0 0;font:600 14px/20px var(--sans);color:var(--muted)}
+.x{flex:none;width:44px;height:44px;border-radius:999px;border:1px solid var(--hairline);background:var(--ground);font:400 26px/1 var(--sans);display:grid;place-items:center}
+#db{margin:20px 0 0;font:400 18px/30px var(--sans)}
+#dq{margin:20px 0 0;padding:14px 18px;border-radius:14px;background:var(--surface-sunk);font:400 19px/28px var(--serif)}
+#dd{display:inline-block;margin-top:16px;padding:2px 10px;border-radius:6px;background:var(--atzmi-tint);color:var(--atzmi-ink);font:600 13px/20px var(--sans)}
+.dfoot{margin-top:24px;padding-top:16px;border-top:1px solid var(--hairline);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 24px}
+#dl{min-height:44px;display:inline-flex;align-items:center;color:var(--ink);font:700 15px/20px var(--sans);text-underline-offset:4px}
+#dsrc{font:400 13px/18px var(--sans);color:var(--muted)}
+#dd[hidden],#dq[hidden]{display:none}
+.dcred{margin-top:12px;font:400 12px/16px var(--sans);color:var(--muted)}
+
+@media (max-width:899px){
+  #stage .col,#stage .head,#stage .credit,#stage .tools,#stage .swing{display:none}
+  #mob{display:block}
+  dialog{width:100%;max-width:100%;margin:auto 0 0;border-radius:28px 28px 0 0;max-height:88vh}
+  .din{padding:20px 20px 28px}
+  #dt{font-size:30px;line-height:36px}
+  #db{font-size:17px;line-height:28px}
+}
+@media (prefers-reduced-motion:reduce){.sym svg{transition:none}}
+</style>
+</head>
+<body>
+
+<div id="wrap">
+<div id="stage">
+
+<!-- ===== Illustration layer ===== -->
+<svg id="art" viewBox="0 0 1800 1400" aria-hidden="true">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="var(--axis)"/>
+    </marker>
+  </defs>
+  <!-- halo of the Higher Self -->
+  <circle cx="900" cy="780" r="372" fill="none" stroke="var(--atzmi)" stroke-width="2" stroke-dasharray="2 10" stroke-linecap="round" opacity=".7"/>
+  <!-- square -->
+  <rect x="600" y="520" width="600" height="600" fill="none" stroke="var(--sepia)" stroke-width="1.5" opacity=".55"/>
+  <!-- circle -->
+  <circle cx="900" cy="780" r="330" fill="var(--surface)" fill-opacity=".55" stroke="var(--sepia)" stroke-width="2"/>
+  <!-- Vitruvian figure -->
+  <g id="vitruvian" fill="none" stroke="var(--sepia)" stroke-linecap="round" stroke-linejoin="round" opacity=".28">
+    <circle cx="900" cy="560" r="36" stroke-width="6"/>
+    <path d="M900 596V622" stroke-width="10"/>
+    <path d="M864 640Q900 626 936 640L928 720Q922 770 912 792L888 792Q878 770 872 720Z" stroke-width="6"/>
+    <path d="M866 790Q900 816 934 790" stroke-width="6"/>
+    <circle cx="900" cy="780" r="3" fill="var(--sepia)" stroke="none"/>
+    <path d="M864 646H600M936 646H1200" stroke-width="10"/>
+    <path d="M864 646L707 511M936 646L1093 511" stroke-width="9"/>
+    <path d="M886 800L882 1120M914 800L918 1120" stroke-width="11"/>
+    <path d="M884 806L730 1063M916 806L1070 1063" stroke-width="10"/>
+    <path d="M870 1120H894M906 1120H930" stroke-width="6"/>
+  </g>
+  <!-- diagonal rhombus of combinations -->
+  <path d="M900 450L1230 780L900 1110L570 780Z" fill="none" stroke="var(--sepia)" stroke-width="1.5" stroke-dasharray="8 8" opacity=".7"/>
+  <!-- axes -->
+  <path d="M900 462V1098" stroke="var(--axis)" stroke-width="3" marker-start="url(#ah)" marker-end="url(#ah)"/>
+  <path d="M582 780H1218" stroke="var(--axis)" stroke-width="3" marker-start="url(#ah)" marker-end="url(#ah)"/>
+  <!-- wild bull zone -->
+  <path d="M510 874L522 1040" stroke="var(--habar)" stroke-width="2" stroke-dasharray="5 6"/>
+  <rect x="404" y="1040" width="236" height="104" rx="14" fill="var(--habar-tint)" stroke="var(--habar)" stroke-width="2" stroke-dasharray="7 6"/>
+</svg>
+
+<!-- ===== Text & buttons layer ===== -->
+<header class="abs head">
+  <h1>מפת הסמכות השלמה</h1>
+  <p>סמכות שלמה לאדם שלם · חמשת האשכולות, הצירים והמושגים שביניהם · לחצו על כל מושג להרחבה</p>
+</header>
+<p class="abs credit" style="margin:0">מבוסס על מודל "הסמכות השלמה" (<span class="en">MASTERING</span>) של <b>אריה טבעון</b> © כל הזכויות שמורות</p>
+<div class="abs tools">
+  <button class="chip" id="vitBtn" type="button" aria-pressed="true">הצגת האדם הוויטרובי</button>
+</div>
+
+<!-- symbols -->
+<button class="abs sym" data-k="atzmi" style="top:168px;left:676px" aria-label="הרחבה: העצמי הגבוה">
+  <span class="nm" aria-hidden="true" style="width:148px;color:var(--atzmi-ink)">העצמי הגבוה<small>האשכול החמישי · פיתוח מאוחר</small></span>
+  <svg viewBox="0 0 128 128" aria-hidden="true"><use href="#i-atzmi"/></svg>
+</button>
+<button class="abs sym" data-k="yanshuf" style="top:312px;left:720px" aria-label="הרחבה: ינשוף">
+  <span class="nm" aria-hidden="true" style="width:104px;color:var(--yanshuf-ink)">ינשוף</span>
+  <svg viewBox="0 0 128 128" aria-hidden="true"><use href="#i-yanshuf"/></svg>
+</button>
+<button class="abs sym below" data-k="lev" style="top:716px;left:1226px" aria-label="הרחבה: לב">
+  <svg viewBox="0 0 128 128" aria-hidden="true"><use href="#i-lev"/></svg>
+  <span class="nm" aria-hidden="true" style="color:var(--lev-ink)">לב</span>
+</button>
+<button class="abs sym below" data-k="shor" style="top:716px;left:446px" aria-label="הרחבה: שור">
+  <svg viewBox="0 0 128 128" aria-hidden="true"><use href="#i-shor"/></svg>
+  <span class="nm" aria-hidden="true" style="color:var(--shor-ink)">שור</span>
+</button>
+<button class="abs sym" data-k="pil" style="top:1124px;left:720px" aria-label="הרחבה: פיל">
+  <span class="nm" aria-hidden="true" style="width:104px;color:var(--pil-ink)">פיל</span>
+  <svg viewBox="0 0 128 128" aria-hidden="true"><use href="#i-pil"/></svg>
+</button>
+
+<!-- axis labels -->
+<button class="abs ax" data-k="metziut" style="top:470px;left:912px" aria-label="הרחבה: ציר המציאות והמשמעות">רוח · שמיים · חזון</button>
+<button class="abs ax" data-k="metziut" style="top:1046px;left:912px" aria-label="הרחבה: ציר המציאות והמשמעות">חומר · ארץ · מעשה</button>
+<button class="abs ax" data-k="yachasim" style="top:732px;left:596px" aria-label="הרחבה: ציר היחסים">נפרדות · מוגנות</button>
+<button class="abs ax" data-k="yachasim" style="top:732px;left:1090px" aria-label="הרחבה: ציר היחסים">קרבה · שייכות</button>
+
+<!-- combination tags -->
+<button class="abs tag" data-k="hashgacha" style="top:600px;left:662px" aria-label="הרחבה: השגחה"><b>השגחה</b><span>שור + ינשוף</span></button>
+<button class="abs tag" data-k="intuition" style="top:600px;left:988px" aria-label="הרחבה: אינטואיציה"><b>אינטואיציה</b><span>ינשוף + לב</span></button>
+<button class="abs tag" data-k="otzma" style="top:912px;left:988px" aria-label="הרחבה: העצמת מסוגלות"><b>העצמת מסוגלות</b><span>לב + פיל</span></button>
+<button class="abs tag" data-k="havnaya" style="top:912px;left:662px" aria-label="הרחבה: הבנייה מונעת"><b>הבנייה מונעת</b><span>פיל + שור</span></button>
+
+<!-- center -->
+<button class="abs master" data-k="master" aria-label="הרחבה: תודעת המאסטר">
+  <b>תודעת המאסטר</b>
+  <span>סמכות פנימית · גמישות תפקידית: לפתוח ולסגור כל אשכול לפי הצורך</span>
+</button>
+
+<!-- wild bull -->
+<button class="abs habar" data-k="habar" aria-label="הרחבה: שור הבר">
+  <b>שור הבר · הצל</b>
+  <span>מחוץ לגבול המעגל: אובדן שליטה, זעם, השפלה. תמיד כשל של הסמכות.</span>
+</button>
+
+<!-- bottom row -->
+<div class="abs swing">
+  <button class="sw" data-k="metutelet" aria-label="הרחבה: מטוטלת הסמכות"><i class="dot" style="background:var(--habar)"></i><span><b style="color:var(--habar)">מטוטלת הסמכות</b> · תנודה לא מאוזנת בין "סופר-לב" לשור הבר, וחוזר חלילה.</span></button>
+  <button class="sw" data-k="nadneda" aria-label="הרחבה: נדנדת הסמכות"><i class="dot" style="background:var(--pil)"></i><span><b style="color:var(--pil-ink)">נדנדת הסמכות</b> · חלוקת אשכולות משלימה בין הורים או אנשי צוות.</span></button>
+</div>
+
+<!-- side cards -->
+<div class="abs col" id="colR" style="left:1400px"></div>
+<div class="abs col" id="colL" style="left:40px"></div>
+
+</div>
+</div>
+
+<!-- ===== Mobile: content below the map ===== -->
+<section id="mob" aria-label="המושגים במפה">
+  <div class="mhead">
+    <h1>מפת הסמכות השלמה</h1>
+    <p>סמכות שלמה לאדם שלם · חמשת האשכולות, הצירים והמושגים שביניהם · לחצו על כל מושג להרחבה</p>
+    <p class="mcredit">מבוסס על מודל "הסמכות השלמה" (<span class="en">MASTERING</span>) של אריה טבעון © כל הזכויות שמורות</p>
+  </div>
+  <h2>האשכולות והצירים</h2>
+  <div class="col" id="colM"></div>
+  <h2>מושגים נוספים במפה</h2>
+  <div class="chips" id="chipsM"></div>
+</section>
+
+<!-- ===== Icon library ===== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- Higher Self: soft sun -->
+    <g id="i-atzmi">
+      <circle cx="64" cy="64" r="62" fill="var(--atzmi-tint)"/>
+      <g stroke="var(--atzmi)" stroke-width="5" stroke-linecap="round">
+        <path d="M64 14V26M64 102V114M14 64H26M102 64H114M28.6 28.6L37 37M91 91L99.4 99.4M28.6 99.4L37 91M91 37L99.4 28.6"/>
+      </g>
+      <circle cx="64" cy="64" r="28" fill="none" stroke="var(--atzmi)" stroke-width="3"/>
+      <circle cx="64" cy="64" r="19" fill="var(--atzmi)"/>
+    </g>
+    <!-- Owl on a branch -->
+    <g id="i-yanshuf">
+      <circle cx="64" cy="64" r="62" fill="var(--yanshuf-tint)"/>
+      <path d="M20 100Q64 92 110 100" fill="none" stroke="var(--sepia)" stroke-width="5" stroke-linecap="round"/>
+      <path d="M40 40L36 22L50 32Q64 26 78 32L92 22L88 40Q96 54 94 70Q92 96 64 98Q36 96 34 70Q32 54 40 40Z" fill="var(--yanshuf)"/>
+      <path d="M48 74Q64 66 80 74Q80 92 64 94Q48 92 48 74Z" fill="#fff" opacity=".18"/>
+      <circle cx="51" cy="52" r="12" fill="#FBF7EF"/>
+      <circle cx="77" cy="52" r="12" fill="#FBF7EF"/>
+      <circle cx="52" cy="53" r="6" fill="#2B2219"/>
+      <circle cx="76" cy="53" r="6" fill="#2B2219"/>
+      <circle cx="54" cy="51" r="1.8" fill="#fff"/>
+      <circle cx="78" cy="51" r="1.8" fill="#fff"/>
+      <path d="M60 62L68 62L64 71Z" fill="var(--atzmi)"/>
+      <path d="M54 96V102M60 96V102M68 96V102M74 96V102" stroke="var(--atzmi)" stroke-width="3" stroke-linecap="round"/>
+    </g>
+    <!-- Heart -->
+    <g id="i-lev">
+      <circle cx="64" cy="64" r="62" fill="var(--lev-tint)"/>
+      <path d="M64 100C40 84 26 70 26 52C26 40 35 31 46 31C54 31 60 35 64 42C68 35 74 31 82 31C93 31 102 40 102 52C102 70 88 84 64 100Z" fill="var(--lev)" stroke="var(--sepia)" stroke-width="2.5" stroke-linejoin="round"/>
+      <ellipse cx="45" cy="47" rx="7" ry="4.5" transform="rotate(-35 45 47)" fill="#fff" opacity=".55"/>
+    </g>
+    <!-- Calm, sated bull, front view -->
+    <g id="i-shor">
+      <circle cx="64" cy="64" r="62" fill="var(--shor-tint)"/>
+      <path d="M38 40Q22 38 18 22Q30 32 42 32" fill="none" stroke="var(--sepia)" stroke-width="6" stroke-linecap="round"/>
+      <path d="M90 40Q106 38 110 22Q98 32 86 32" fill="none" stroke="var(--sepia)" stroke-width="6" stroke-linecap="round"/>
+      <ellipse cx="28" cy="50" rx="11" ry="6" transform="rotate(20 28 50)" fill="var(--shor)"/>
+      <ellipse cx="100" cy="50" rx="11" ry="6" transform="rotate(-20 100 50)" fill="var(--shor)"/>
+      <path d="M40 38Q64 28 88 38Q94 60 86 78Q80 90 64 90Q48 90 42 78Q34 60 40 38Z" fill="var(--shor)"/>
+      <ellipse cx="64" cy="86" rx="22" ry="15" fill="#D9CBB2"/>
+      <ellipse cx="56" cy="87" rx="3.2" ry="4.2" fill="#5A4A38"/>
+      <ellipse cx="72" cy="87" rx="3.2" ry="4.2" fill="#5A4A38"/>
+      <path d="M46 58Q52 62 58 58M70 58Q76 62 82 58" fill="none" stroke="#F6EFE2" stroke-width="3" stroke-linecap="round"/>
+      <path d="M58 40Q64 36 70 40" fill="none" stroke="#F6EFE2" stroke-width="2" stroke-linecap="round" opacity=".5"/>
+    </g>
+    <!-- Elephant, profile -->
+    <g id="i-pil">
+      <circle cx="64" cy="64" r="62" fill="var(--pil-tint)"/>
+      <path d="M14 98H114" stroke="var(--sepia)" stroke-width="3" stroke-linecap="round"/>
+      <rect x="40" y="74" width="11" height="24" rx="4" fill="var(--pil)"/>
+      <rect x="55" y="74" width="11" height="24" rx="4" fill="var(--pil)"/>
+      <rect x="76" y="74" width="11" height="24" rx="4" fill="var(--pil)"/>
+      <rect x="91" y="74" width="11" height="24" rx="4" fill="var(--pil)"/>
+      <ellipse cx="72" cy="66" rx="34" ry="22" fill="var(--pil)"/>
+      <path d="M104 62Q112 66 110 74" fill="none" stroke="var(--pil)" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="40" cy="54" r="19" fill="var(--pil)"/>
+      <path d="M26 58Q20 74 24 88Q26 94 32 92" fill="none" stroke="var(--pil)" stroke-width="9" stroke-linecap="round"/>
+      <path d="M44 40Q60 38 60 56Q60 70 48 70Q42 62 44 40Z" fill="#fff" opacity=".2"/>
+      <circle cx="34" cy="50" r="2.6" fill="#2B2219"/>
+    </g>
+  </defs>
+</svg>
+
+<!-- ===== Expansion dialog ===== -->
+<dialog id="dlg" aria-labelledby="dt" aria-describedby="db">
+  <div class="dbar" id="dbar"></div>
+  <div class="din">
+    <div class="dtop">
+      <div><h2 id="dt"></h2><p id="ds"></p></div>
+      <button class="x" id="dx" type="button" aria-label="סגירה">×</button>
+    </div>
+    <p id="db"></p>
+    <blockquote id="dq"></blockquote>
+    <span id="dd" hidden>טיוטה · לאישור אריה טבעון</span>
+    <div class="dfoot">
+      <a id="dl" href="https://claude.ai/artifact/EgGUCzHCrVmuiyHC7q3tWU" target="_blank" rel="noopener"></a>
+      <span id="dsrc"></span>
+    </div>
+    <p class="dcred">מודל "הסמכות השלמה" (<span class="en">MASTERING</span>) © אריה טבעון. כל הזכויות שמורות.</p>
+  </div>
+</dialog>
+
+<script>
+{
+const BOOK = "https://claude.ai/artifact/EgGUCzHCrVmuiyHC7q3tWU";
+/* tone = CSS variable family used for colour in both themes */
+const D = {
+  "lev":{"tone":"lev","t":"לב","sub":"ל.ב · להרגיש ביחד, ולא רק להיות ביחד","color":"#C0533F","ink":"#A3412E","body":"האשכול שבונה את הקשר. הילד חווה את המבוגר כקרוב, קשוב ורוצה בטובתו. כאן נבנים האמון הבסיסי, בעיקר בשלוש השנים הראשונות, והמצפון: החשש לאכזב דמות קרובה מסמן מבפנים מה כן ומה לא. הלב לעולם לא שלם, ו'הורות טובה דיה' עדיפה על מושלמת. עיוותים: 'סופר-לב' מתירני, וגבול שמגיע עם התנצלות ('לב מלוכלך').","quote":"\"אין לב שלם כמו לב שבור\" (רבי נחמן)","chapter":"פרק 4: אשכול הלב","source":"הרצאה 2003 · ראיון 2003"},
+  "yanshuf":{"tone":"yanshuf","t":"ינשוף","sub":"חוכמה · ידע · ערכים · מעוף","color":"#3B6EA0","ink":"#2B5784","body":"ארכיטיפ של חוכמה: רואה בחושך, זוכר ומשנה גובה ונקודת מבט. מתווך משמעות וידע: מה עושים, מתי, למה ועם מי. קשור לשנה השנייה, שלב החקירה והפרידה. עיוותים: 'סופר-ינשוף' שמסביר בלי סוף כשאין מי שמבצע, והטפת מוסר. כשהוא חסר, הכללים נראים לילד שרירותיים.","quote":"\"אם יש לך למה, תוכל לשאת כל איך\" (ניטשה)","chapter":"פרק 5: אשכול הינשוף","source":"הרצאה 2003 · ראיון 2003"},
+  "pil":{"tone":"pil","t":"פיל","sub":"פ.י.ל · פעולה יעילה למטרה","color":"#5C7A42","ink":"#4C6936","body":"אומר מה כן לעשות, ועושה. שגרה, הרגלי יום יום, ארגון עצמי ועקביות. 'עור של פיל' מסנן גירויים, 'זיכרון של פיל' שומר על רצף. עיקרון: אין טעם להעניש לפני שהשגרה הופנמה, ואין לעבוד על השור בלי לבנות את הפיל. עיוות: 'הפיל הדורס', שיודע רק לעשות ולא להיות.","quote":"\"אם נדע לעבוד נכון עם הפיל, לא נצטרך הרבה שור\"","chapter":"פרק 6: אשכול הפיל","source":"הרצאה 2003 · ראיון 2003"},
+  "shor":{"tone":"shor","t":"שור","sub":"שו.ר · שידור גבולות וריסון","color":"#5A554D","ink":"#4A4640","body":"בונה מוגנות: מגן על הילד מהסביבה ומההרסנות של עצמו. מייצג את החוק, את הקו האדום ואת תחושת ההשגחה. השור הרצוי רגוע ו'שבע', מציב גבול ב'תקיפות אדיבה', ויודע לעצור דיאלוג במצב סכנה. דמויות שנתפסו כסמכותיות דורגו נמוך דווקא בשור: הוא בא אחרון.","quote":"\"ילד בלתי מרוסן הוא ילד שמרגיש לא מוגן\"","chapter":"פרק 7: אשכול השור","source":"הרצאה 2003 · ראיון 2003"},
+  "atzmi":{"tone":"atzmi","draft":true,"t":"העצמי הגבוה","sub":"האשכול החמישי · פיתוח מאוחר של אריה טבעון","color":"#D4A13A","ink":"#80591A","body":"האור שמעל המפה: אמונה, ייעוד, תקווה ומשמעות קיומית, שמזינים את ארבעת האשכולות ומחברים אותם לכיוון אחד. ההגדרה המלאה תושלם מתוך כתביו המאוחרים של אריה טבעון.","quote":"","chapter":"פרק על העצמי הגבוה (בכתיבה)","source":"טיוטה · לאישור אריה טבעון"},
+  "habar":{"tone":"habar","t":"שור הבר","sub":"הצל של השור · מחוץ לגבול המעגל","color":"#A3261C","ink":"#A3261C","body":"אובדן שליטה: התפרצות, זעם, השפלה ואלימות, מתוך 'האגו הפגוע' וחוסר האונים של המבוגר. מסלול חירום מוחי עוקף את החשיבה. הוא קיים בכל אחד בפוטנציאל, והמטרה היא למנוע אותו. זה תמיד כשל של הסמכות, והוא מלמד את הילד להזדהות עם כוח.","quote":"","chapter":"פרק 7: שור הבר","source":"הרצאה 2003"},
+  "hashgacha":{"tone":"shor","t":"השגחה","sub":"שילוב של שור + ינשוף","color":"#5A554D","ink":"#4A4640","body":"גבולות ובקרה שנובעים משיקול דעת ומחזון, ולא משרירות. הילד מרגיש 'שיש מישהו שמסתכל', ותחושת ההשגחה המופנמת מלווה אותו גם כשהמבוגר לא נמצא.","quote":"","chapter":"פרק 8: הדינמיקה","source":"מפת המודל 2000 · הרצאה 2003"},
+  "intuition":{"tone":"yanshuf","t":"אינטואיציה","sub":"שילוב של ינשוף + לב","color":"#3B6EA0","ink":"#2B5784","body":"שכל ורגש יחד: לראות את האדם השלם, להבין מה עובר עליו, ולתת משמעות מתוך קרבה.","quote":"","chapter":"פרק 8: הדינמיקה","source":"מפת המודל 2000"},
+  "otzma":{"tone":"pil","t":"העצמת מסוגלות","sub":"שילוב של לב + פיל","color":"#5C7A42","ink":"#4C6936","body":"חום והנעה למעשה. המבוגר מלווה את הביצוע צעד אחר צעד, עד שהילד חווה הצלחה ותחושת 'אני יכול'.","quote":"","chapter":"פרק 8: הדינמיקה","source":"מפת המודל 2000"},
+  "havnaya":{"tone":"pil","t":"הבנייה מונעת","sub":"שילוב של פיל + שור","color":"#5C7A42","ink":"#4C6936","body":"שגרה, נהלים וכללים ברורים מראש, שמגובים בגבול. כך נמנעות מראש רוב בעיות המשמעת, ולא צריך להגיע לשור בזמן אירוע.","quote":"","chapter":"פרק 8: הדינמיקה","source":"מפת המודל 2000"},
+  "master":{"tone":"atzmi","t":"תודעת המאסטר","sub":"מרכז המפה · סמכות פנימית","color":"#D4A13A","ink":"#80591A","body":"המרכז שבו נפגשים הצירים: ויסות עצמי וגמישות תפקידית גבוהה. המאסטר אינו מושלם. הוא מודע, ויודע לפתוח ולסגור כל אשכול לפי מה שהרגע דורש. דמויות הסמכות שאנשים זוכרים 'מאחדות ניגודים'.","quote":"","chapter":"פרק 3: מבט על","source":"הרצאה 2003 · ראיון 2003"},
+  "yachasim":{"tone":"sepia","t":"ציר היחסים","sub":"הציר האופקי · מהשור אל הלב","color":"#8C6E4A","ink":"#5A4A38","body":"בין נפרדות, מרחק מגן וגבול, לבין קרבה, חום ושייכות. האיזון: להחזיק חום וגבול יחד, בלי לערבב ביניהם ברגע אחד. קודם השור בזמן מוגדר, ואחר כך הדיאלוג.","quote":"","chapter":"פרק 8: הדינמיקה","source":"מפת המודל 2000 · ראיון 2003"},
+  "metziut":{"tone":"sepia","t":"ציר המציאות והמשמעות","sub":"הציר האנכי · מהפיל אל הינשוף","color":"#8C6E4A","ink":"#5A4A38","body":"בין הארץ, המעשה וההווה, לבין השמיים, החזון והמשמעות. האיזון: חלומות וערכים שמתורגמים לתוכנית מעשית בשטח.","quote":"","chapter":"פרק 8: הדינמיקה","source":"מפת המודל 2000"},
+  "metutelet":{"tone":"habar","t":"מטוטלת הסמכות","sub":"תנועה לא מאוזנת בין קצוות","color":"#A3261C","ink":"#A3261C","body":"המבוגר מתחיל ב'סופר-לב': אשמה, פיצוי וויתור. התסכול מצטבר, ואחרי 'אירוע מאיץ' הוא מתפרץ בשור הבר. האשמה מחזירה אותו לסופר-לב, וחוזר חלילה. זה מצב תגובתי שבו החניכים מובילים את המערכת. היציאה: לבנות מראש את כל האשכולות.","quote":"","chapter":"פרק 8: מטוטלת הסמכות","source":"הרצאה 2003"},
+  "nadneda":{"tone":"pil","t":"נדנדת הסמכות","sub":"חלוקת תפקידים משלימה","color":"#5C7A42","ink":"#4C6936","body":"הורים או אנשי צוות מחלקים ביניהם אשכולות: אמא לב ואבא שור, או אבא לב ואמא ינשוף. זה תקין, כל עוד הם משלימים זה את זה באמפתיה, מגבים זה את זה ושואפים למטרות משותפות. הסכנה: פיצול להורה 'טוב' ו'רע', שבו הילד לומד לנצל את החוליה החלשה.","quote":"","chapter":"פרק 8: נדנדת הסמכות","source":"ראיון 2003"}
+};
+const fill = t => t==="habar" ? "var(--habar)" : `var(--${t})`;
+const inkV = t => t==="habar" ? "var(--habar)" : `var(--${t}-ink)`;
+
+/* short card texts: drawn from the expansion texts above */
+const CARDS = {
+  atzmi:{p:"האור שמעל המפה: אמונה, ייעוד, תקווה ומשמעות קיומית, שמזינים את ארבעת האשכולות ומחברים אותם לכיוון אחד."},
+  lev:{p:"האשכול שבונה את הקשר: הילד חווה את המבוגר כקרוב, קשוב ורוצה בטובתו. כאן נבנים האמון הבסיסי והמצפון."},
+  pil:{p:"אומר מה כן לעשות, ועושה: שגרה, הרגלי יום יום, ארגון עצמי ועקביות."},
+  yanshuf:{p:"רואה בחושך ומשנה נקודת מבט. מתווך משמעות וידע: מה עושים, מתי, למה ועם מי."},
+  shor:{p:"בונה מוגנות ומייצג את החוק ואת הקו האדום. השור הרצוי רגוע ו'שבע', ומציב גבול ב'תקיפות אדיבה'."}
+};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+const card = k => {
+  const d = D[k], c = CARDS[k];
+  return `<article class="card"><div class="bar" style="background:${fill(d.tone)}"></div><div class="in">
+    <h3 style="color:${inkV(d.tone)}">${esc(d.t)}</h3><p class="ac">${esc(d.sub)}</p><p>${esc(c.p)}</p>
+    ${d.quote ? `<span class="q">${esc(d.quote)}</span>` : ""}${d.draft ? `<span class="draft">טיוטה · לאישור אריה טבעון</span>` : ""}
+    <button class="more" type="button" data-k="${k}" aria-label="הרחבה: ${esc(d.t)}">להרחבה ›</button></div></article>`;
+};
+const axesCard = `<article class="card"><div class="bar" style="background:var(--sepia)"></div><div class="in">
+  <h3 style="color:var(--sepia-ink)">שני הצירים</h3><p class="ac">יחסים · מציאות ומשמעות</p>
+  <p><b>ציר היחסים</b> (אופקי): בין נפרדות ומוגנות לבין קרבה ושייכות.</p>
+  <p style="margin-top:6px"><b>ציר המציאות והמשמעות</b> (אנכי): בין חומר, ארץ ומעשה לבין רוח, שמיים וחזון.</p>
+  <div class="row"><button class="more" type="button" data-k="yachasim" aria-label="הרחבה: ציר היחסים">ציר היחסים ›</button>
+  <button class="more" type="button" data-k="metziut" aria-label="הרחבה: ציר המציאות והמשמעות">ציר המציאות ›</button></div></div></article>`;
+
+document.getElementById("colR").innerHTML = ["atzmi","lev","pil"].map(card).join("");
+document.getElementById("colL").innerHTML = ["yanshuf","shor"].map(card).join("") + axesCard;
+document.getElementById("colM").innerHTML = ["atzmi","yanshuf","lev","shor","pil"].map(card).join("") + axesCard;
+document.getElementById("chipsM").innerHTML = ["master","hashgacha","intuition","otzma","havnaya","habar","metutelet","nadneda"]
+  .map(k => `<button class="mc" type="button" data-k="${k}" aria-label="הרחבה: ${esc(D[k].t)}"><i style="background:${fill(D[k].tone)}"></i>${esc(D[k].t)}</button>`).join("");
+
+/* ---- scale the 1800×1400 canvas ---- */
+const wrap = document.getElementById("wrap"), stage = document.getElementById("stage");
+const fit = () => {
+  const s = Math.min(1, wrap.clientWidth / 1800);
+  const narrow = window.innerWidth < 900;
+  stage.style.transform = `scale(${s})`;
+  /* on narrow screens the cards and bottom row move below, so crop the empty edges */
+  wrap.style.height = (narrow ? 1290 : 1400) * s + "px";
+};
+const ro = new ResizeObserver(fit); ro.observe(wrap); fit();
+
+/* ---- Vitruvian toggle ---- */
+const vit = document.getElementById("vitruvian"), vitBtn = document.getElementById("vitBtn");
+vitBtn.addEventListener("click", () => {
+  const on = vitBtn.getAttribute("aria-pressed") !== "true";
+  vitBtn.setAttribute("aria-pressed", on);
+  vit.style.display = on ? "" : "none";
+});
+
+/* ---- dialog ---- */
+const dlg = document.getElementById("dlg"); let opener = null;
+const $ = id => document.getElementById(id);
+const open = (k, btn) => {
+  const d = D[k]; if (!d) return;
+  opener = btn;
+  $("dbar").style.background = fill(d.tone);
+  $("dt").textContent = d.t; $("dt").style.color = inkV(d.tone);
+  $("ds").textContent = d.sub;
+  $("db").textContent = d.body;
+  $("dq").textContent = d.quote; $("dq").hidden = !d.quote;
+  $("dd").hidden = !d.draft;
+  $("dl").textContent = "להרחבה בספר: " + d.chapter + " ›"; $("dl").href = BOOK;
+  $("dsrc").textContent = "מקור: " + d.source;
+  dlg.showModal();
+  $("dx").focus();
+};
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-k]"); if (b) open(b.dataset.k, b);
+});
+$("dx").addEventListener("click", () => dlg.close());
+dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
+dlg.addEventListener("close", () => { if (opener) opener.focus(); });
+}
+</script>
+</body>
+</html>
