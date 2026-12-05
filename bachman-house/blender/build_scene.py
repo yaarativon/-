@@ -15,7 +15,7 @@ ap.add_argument("--views", default="garden_eye")
 ap.add_argument("--res", type=int, default=1600)
 ap.add_argument("--samples", type=int, default=128)
 ap.add_argument("--tag", default="v01")
-ap.add_argument("--style", default="tuscan_japandi", choices=["tuscan_japandi", "tuscan_nordic"])
+ap.add_argument("--style", default="tuscan_japandi", choices=["tuscan_japandi", "tuscan_nordic", "japandi_organic"])
 ap.add_argument("--no-render", action="store_true")
 A = ap.parse_args(sys.argv[1:] if "--" not in sys.argv else sys.argv[sys.argv.index("--") + 1:])
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -138,6 +138,31 @@ material("mesh", "#bfb6a6", None, .9)
 material("frame", "#5e2c16", "#9a5228", .65, scale=6, bump=.3, metal=.35, rough2=.85)   # window profiles
 material("boards", "#c9b08c", "#dccaa8", .8, pat="brick", scale=3, bump=.5, extra=brick(.14, 4.0, .004, 0))
 
+material("boucle", "#e9e2d5", "#f2ede4", 1.0, scale=260, bump=.9, sheen=.8)
+material("linen", "#d6ccbb", "#e2d9ca", 1.0, scale=120, bump=.35, sheen=.7)
+material("linen2", "#b9a88e", "#c9b9a0", 1.0, scale=120, bump=.35, sheen=.7)
+material("jute", "#a88e66", "#c2a87e", 1.0, pat="voronoi", scale=160, bump=1.0)
+material("rattan", "#b08a5a", "#c9a676", .7, pat="brick", scale=40, bump=1.2, extra=brick(.03, .03, .006, .5))
+material("ceramic", "#cbbfac", "#dcd2c3", .35, scale=30, bump=.15, coat=.4)
+material("ceramic2", "#6e655b", "#857b70", .4, scale=30, bump=.15, coat=.4)
+material("agave", "#6f8c88", "#94aba3", .55, scale=20, bump=.2)
+material("stipa", "#b9a56c", None, .9)
+material("sant", "#9aa08a", "#b2b6a2", .9, pat="voronoi", scale=40, bump=1.0)
+material("pomfruit", "#9e2a22", None, .35)
+m = bpy.data.materials.new("paper"); nt = m.node_tree; nt.nodes.clear()
+_o = node(nt, "ShaderNodeOutputMaterial"); _b = node(nt, "ShaderNodeBsdfPrincipled", Roughness=.9)
+_b.inputs["Base Color"].default_value = hexc("#f3ede2"); _b.inputs["Emission Color"].default_value = (1, .72, .42, 1)
+_b.inputs["Emission Strength"].default_value = 2.5; nt.links.new(_b.outputs[0], _o.inputs[0]); MATS["paper"] = m
+
+if A.style == "japandi_organic":
+    for k in ("wall", "frame", "oak", "woak", "dark"): MATS.pop(k)
+    material("wall", "#e2d7c5", "#ece4d6", .95, scale=1.2, bump=.35)                 # mottled limewash
+    material("frame", "#2b241e", "#3d342b", .4, scale=6, bump=.05, metal=.6)        # dark bronze
+    material("oak", "#b48c64", "#c7a37b", .6, pat="wood", scale=2.4, bump=0)
+    material("woak", "#d6c2a4", "#e2d2b8", .55, pat="wood", scale=2.4, bump=0)
+    material("dark", "#2a2622", None, .5)
+JO = A.style == "japandi_organic"
+
 if A.style == "tuscan_nordic":
     # Tuscan base (stone, terracotta, olive & cypress) + Nordic upper volume: pale vertical timber,
     # near-white lime plaster, thin dark-bronze profiles, lighter oak inside.
@@ -196,6 +221,11 @@ def ball(x, z, r, y, m, disp=.35, sub=3, layer=None):
     bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=sub, radius=r / 100)
     from_bm(bm, m, Matrix.Translation(W(x, y, z)), disp=disp * r / 100, layer=layer, seed=(x * 3 + z) % 97)
 
+import random
+random.seed(7)
+rnd = random.random
+def tree(*a, **k): TREES_LATE.append((a, k))
+TREES_LATE = []
 # ------------------------------------------------------------------ walls with openings (port of seg())
 def seg(L, H, axis, f0, f1, frm, to, ops=()):
     def P(a, b, y0, y1, k, d=0):
@@ -223,6 +253,38 @@ def build_walls(L, base, layer):
         box(x0, z0, x1, z1, base + y0, base + y1, {"w": "wall", "g": "glass", "f": "frame"}[k], layer)
 
 D = lambda a, b, t, **k: dict(a=a, b=b, t=t, **k)
+def ecyl(x, z, rx, rz, y0, y1, m, seg=48, layer=None):
+    bm = bmesh.new(); bmesh.ops.create_cone(bm, cap_ends=True, segments=seg, radius1=1, radius2=1, depth=(y1 - y0) / 100)
+    from_bm(bm, m, Matrix.Translation(W(x, (y0 + y1) / 2, z)) @ Matrix.Diagonal((rx / 100, rz / 100, 1, 1)), smooth=True, layer=layer)
+def sofa(x0, z0, x1, z1, back, m="linen", m2="linen", seat=42, bh=80, n=None):
+    box(x0 + 5, z0 + 5, x1 - 5, z1 - 5, 0, 10, "dark")                         # recessed plinth
+    box(x0, z0, x1, z1, 10, seat - 10, m)                                       # upholstered base
+    along_x = back in "ns"; L = (x1 - x0) if along_x else (z1 - z0); n = n or max(1, round(L / 95))
+    for i in range(n):
+        a, b = i / n, (i + 1) / n
+        if along_x:
+            xa, xb = x0 + (x1 - x0) * a + 1, x0 + (x1 - x0) * b - 1
+            box(xa, z0, xb, z1, seat - 10, seat + 2, m2)
+            zb = (z0, z0 + 22) if back == "n" else (z1 - 22, z1)
+            box(xa, zb[0], xb, zb[1], seat + 2, bh, m2)
+        else:
+            za, zb_ = z0 + (z1 - z0) * a + 1, z0 + (z1 - z0) * b - 1
+            box(x0, za, x1, zb_, seat - 10, seat + 2, m2)
+            xb = (x0, x0 + 22) if back == "w" else (x1 - 22, x1)
+            box(xb[0], za, xb[1], zb_, seat + 2, bh, m2)
+def chair(cx, cz, face, m="boucle", w=74, seat=40, bh=74, arms=True):
+    h = w / 2; box(cx - h, cz - h, cx + h, cz + h, 4, seat, m)
+    for (lx, lz) in ((-1, -1), (1, -1), (1, 1), (-1, 1)): cyl(cx + lx * (h - 6), cz + lz * (h - 6), 2.5, 0, 6, "oak", 10)
+    t = 16
+    bk = {"w": (cx + h - t, cz - h, cx + h, cz + h), "e": (cx - h, cz - h, cx - h + t, cz + h),
+          "n": (cx - h, cz + h - t, cx + h, cz + h), "s": (cx - h, cz - h, cx + h, cz - h + t)}[face]
+    box(*bk[:2], *bk[2:], seat, bh, m)
+    if arms:
+        if face in "we": box(cx - h, cz - h, cx + h, cz - h + 12, seat, seat + 20, m); box(cx - h, cz + h - 12, cx + h, cz + h, seat, seat + 20, m)
+        else: box(cx - h, cz - h, cx - h + 12, cz + h, seat, seat + 20, m); box(cx + h - 12, cz - h, cx + h, cz + h, seat, seat + 20, m)
+def vase(x, z, y, r, h, m="ceramic"):
+    bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=24, v_segments=16, radius=1)
+    from_bm(bm, m, Matrix.Translation(W(x, y + h / 2, z)) @ Matrix.Diagonal((r / 100, r / 100, h / 200, 1)), smooth=True)
 # ================= GROUND FLOOR
 PG = []; sg = lambda *a: seg(PG, HF, *a)
 sg("x", 0, 25, 0, 1235, [D(120, 320, "win", s=150, h=220), D(665, 775, "door"), D(980, 1080, "win", s=100, h=200)])
@@ -259,14 +321,35 @@ box(806, 470, 1210, 545, 0, 240, "woak")
 box(1150, 600, 1210, 1030, 0, 86, "woak"); box(1146, 600, 1210, 1030, 86, 90, "trav")
 box(1160, 660, 1200, 720, 85, 91, "dark"); box(1160, 860, 1200, 940, 90, 92, "dark")
 box(905, 665, 1015, 935, 0, 88, "woak"); box(900, 660, 1020, 940, 88, 92, "trav")
-for z in (700, 770, 840, 910): cyl(870, z, 17, 0, 64, "oak", 18)
-for x in (935, 985): cyl(x, 965, 17, 0, 64, "oak", 18)
-box(360, 640, 640, 940, 0, 1, "rug")
-box(222, 548, 545, 600, 0, 75, "fab"); box(222, 600, 545, 640, 0, 42, "fab")
-box(222, 600, 262, 760, 0, 75, "fab"); box(262, 640, 355, 760, 0, 42, "fab")
-cyl(427, 801, 48, 0, 38, "oak"); cyl(488, 769, 40, 0, 45, "woak")
-for z in (748, 873): cyl(620, z, 36, 0, 42, "fab2"); box(650, z - 36, 668, z + 36, 0, 78, "fab2")
-box(347, 1005, 560, 1040, 0, 45, "oak"); box(380, 1036, 530, 1040, 95, 175, "dark")
+if JO:   # counter stools: oak frame, woven seat, low back
+    for z in (715, 800, 885):
+        for (dx, dz) in ((-14, -14), (14, -14), (14, 14), (-14, 14)): cyl(865 + dx, z + dz, 1.8, 0, 62, "oak", 10)
+        box(847, z - 19, 883, z + 19, 62, 68, "rattan"); box(847, z - 19, 853, z + 19, 68, 88, "oak")
+    vase(960, 720, 92, 12, 18, "ceramic"); vase(985, 880, 92, 6, 30, "ceramic2")
+else:
+    for z in (700, 770, 840, 910): cyl(870, z, 17, 0, 64, "oak", 18)
+    for x in (935, 985): cyl(x, 965, 17, 0, 64, "oak", 18)
+if JO:
+    ecyl(440, 790, 175, 140, 0, 1.2, "jute")                                          # oval jute rug
+    sofa(222, 548, 560, 640, "n"); sofa(222, 640, 318, 790, "w", n=2)                 # soft L-sofa, loose cushions
+    for (x, z) in ((260, 600), (500, 596)): ball(x, z - 22, 22, 62, "linen2", disp=.08, sub=3)   # throw pillows
+    ecyl(445, 800, 62, 44, 0, 34, "trav", 64)                                         # oval travertine table
+    ecyl(445, 800, 50, 34, 0, 30, "trav", 64)
+    vase(420, 795, 34, 9, 26); vase(468, 810, 34, 6, 14, "ceramic2")
+    for z in (735, 880): chair(632, z, "w")                                           # boucle lounge chairs
+    cyl(632, 808, 22, 0, 48, "oak", 32)                                                # side table
+    vase(632, 808, 48, 5, 30, "ceramic2")
+    ball(445, 800, 30, 215, "paper", disp=0, sub=4); cyl(445, 800, .3, 245, HF, "dark", 6)   # paper lantern
+    box(347, 1008, 560, 1040, 8, 48, "oak"); box(355, 1012, 552, 1036, 0, 8, "dark")  # floating oak console
+    vase(390, 1024, 48, 10, 34); vase(520, 1024, 48, 7, 22, "ceramic2"); box(440, 1012, 490, 1036, 48, 54, "linen2")
+    cyl(590, 990, 30, 0, 52, "ceramic", 40, r2=24); tree(590, 990, 55, 190, "olive", "olive", 50, n=6)  # indoor olive
+else:
+    box(360, 640, 640, 940, 0, 1, "rug")
+    box(222, 548, 545, 600, 0, 75, "fab"); box(222, 600, 545, 640, 0, 42, "fab")
+    box(222, 600, 262, 760, 0, 75, "fab"); box(262, 640, 355, 760, 0, 42, "fab")
+    cyl(427, 801, 48, 0, 38, "oak"); cyl(488, 769, 40, 0, 45, "woak")
+    for z in (748, 873): cyl(620, z, 36, 0, 42, "fab2"); box(650, z - 36, 668, z + 36, 0, 78, "fab2")
+    box(347, 1005, 560, 1040, 0, 45, "oak"); box(380, 1036, 530, 1040, 95, 175, "dark")
 cyl(550, 474, 18, 0, 40, "terra"); ball(550, 474, 30, 75, "leaf")
 # pendant lights over the island (warm 2700K)
 PEND = [(960, 740), (960, 860)]
@@ -369,10 +452,22 @@ box(0, 1066, 1235, 1430, -40, -2, "pave")
 box(1235, 1041, 1440, 1434, -40, -2, "pave")
 for i in range(3): box(600, -270 + i * 90, 840, -180 + i * 90, -40, -40 + (i + 1) * 13, "pave")
 for i in range(6): box(670 + (i % 2) * 40, -420 + i * 25, 740 + (i % 2) * 40, -400 + i * 25, -40, -37, "pave")
-box(1015, 1140, 1148, 1375, 0, 75, "oak")
-for z in (1170, 1230, 1290, 1350): box(975, z - 20, 1005, z + 20, 0, 45, "oak"); box(1158, z - 20, 1188, z + 20, 0, 45, "oak")
-cyl(449, 1220, 48, 0, 45, "woak")
-for x in (339, 566): box(x - 40, 1320, x + 40, 1395, 0, 38, "fab"); box(x - 40, 1385, x + 40, 1400, 0, 70, "fab")
+if JO:
+    box(1020, 1140, 1143, 1375, 70, 76, "oak")                                       # solid oak outdoor table
+    for z in (1175, 1340): box(1040, z - 4, 1123, z + 4, 0, 70, "oak")                # trestle legs
+    for z in (1175, 1257, 1340): chair(975, z, "e", "rattan", w=56, seat=44, bh=80, arms=False); chair(1188, z, "w", "rattan", w=56, seat=44, bh=80, arms=False)
+    vase(1081, 1257, 76, 11, 28, "ceramic"); vase(1060, 1220, 76, 5, 16, "ceramic2")
+    sofa(290, 1330, 610, 1412, "s", "linen", "linen")                                  # outdoor lounge
+    for x in (330, 570): ball(x, 1388, 20, 60, "linen2", disp=.08, sub=3)
+    ecyl(450, 1235, 55, 55, 0, 32, "trav", 64)
+    for x in (300, 600): chair(x, 1160, "s", "rattan", w=70, seat=36, bh=70)
+    for (x, z, r) in ((60, 1095, 30), (125, 1110, 22), (1200, 1095, 26)):
+        cyl(x, z, r, -2, r * 1.6, "terra", 28, r2=r * .75)
+else:
+    box(1015, 1140, 1148, 1375, 0, 75, "oak")
+    for z in (1170, 1230, 1290, 1350): box(975, z - 20, 1005, z + 20, 0, 45, "oak"); box(1158, z - 20, 1188, z + 20, 0, 45, "oak")
+    cyl(449, 1220, 48, 0, 45, "woak")
+    for x in (339, 566): box(x - 40, 1320, x + 40, 1395, 0, 38, "fab"); box(x - 40, 1385, x + 40, 1400, 0, 70, "fab")
 box(380, 1072, 530, 1076, 95, 175, "dark")
 box(1335, 1041, 1410, 1434, 0, 88, "stone"); box(1331, 1041, 1414, 1434, 88, 92, "trav"); box(1345, 1330, 1400, 1400, 92, 100, "dark")
 bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=24, v_segments=12, radius=.42)
@@ -387,15 +482,13 @@ for x in range(110, 1101, 55): box(x - 4, 1070, x + 4, 1420, 290, 302, "woak")
 for x in range(95, 1105, 3): box(x, 1070, x + 2.2, 1420, 302, 304, "reed")  # woven reed shading
 LAYER[0] = "site"
 
-import random
-random.seed(7)
-rnd = random.random
 def branch(p0, p1, r0, r1, m="trunk"):
     d = p1 - p0; L = d.length
     bm = bmesh.new(); bmesh.ops.create_cone(bm, cap_ends=True, segments=8, radius1=r0, radius2=r1, depth=L)
     mw = Matrix.Translation((p0 + p1) / 2) @ d.to_track_quat("Z", "Y").to_matrix().to_4x4()
     from_bm(bm, m, mw, smooth=True)
-def tree(x, z, r, h, m1="leaf", m2="leaf2", y0=-40, n=9):
+def tree(x, z, r, h, m1="leaf", m2="leaf2", y0=-40, n=9, layer=None):
+    if layer: LAYER_SAVE = LAYER[0]; LAYER[0] = layer
     top = y0 + h * .55
     cyl(x, z, r * .09, y0, top, "trunk", 10, r2=r * .06)
     rr = random.Random(x * 7 + z * 3).random
@@ -403,6 +496,8 @@ def tree(x, z, r, h, m1="leaf", m2="leaf2", y0=-40, n=9):
         bx, bz, by = x + (rr() - .5) * r * 1.1, z + (rr() - .5) * r * 1.1, y0 + h * .58 + rr() * h * .38
         branch(W(x, top - h * .05, z), W(x + (bx - x) * .8, by - r * .1, z + (bz - z) * .8), r * .045 / 100, r * .015 / 100)
         ball(bx, bz, r * (.36 + rr() * .2), by, m1 if i % 2 else m2, disp=.5)
+    if layer: LAYER[0] = LAYER_SAVE
+for (a, k) in TREES_LATE: tree(*a, layer="ground", **k)
 def cone(x, z, r, h, m):
     bm = bmesh.new()
     bmesh.ops.create_cone(bm, cap_ends=True, segments=40, radius1=r / 100, radius2=.02, depth=h / 100)
@@ -426,7 +521,7 @@ box(420, 1440, 450, 1714, -40, 5, "stone"); box(890, 1440, 920, 1714, -40, 5, "s
 drift(455, 1450, 555, 1700, 30, 20, "lav"); drift(785, 1450, 885, 1700, 30, 20, "lav")
 drift(930, 1450, 1240, 1520, 24, 24, "rose"); drift(930, 1530, 1240, 1600, 20, 16, "gaura")
 drift(-40, 1440, 30, 1610, 10, 22, "rose")
-box(930, 1610, 1240, 1714, -40, -39, "lawn")
+if not JO: box(930, 1610, 1240, 1714, -40, -39, "lawn")
 for z in (1460, 1560, 1660):
     box(1290, z, 1520, z + 70, -40, 15, "corten"); box(1296, z + 6, 1514, z + 64, 15, 17, "soil")
     drift(1305, z + 10, 1505, z + 60, 9, 13, "leaf" if z % 200 else "rose", -23)
@@ -434,7 +529,37 @@ for z in (1150, 1330):
     tree(1495, z, 80, 220, "citrus", "citrus")
     for _ in range(8): ball(1495 + (rnd() - .5) * 90, z + (rnd() - .5) * 90, 5, 90 + rnd() * 90, "orange", disp=0, sub=2)
 tree(60, 1500, 130, 320, "leaf2", "leaf")
-cone(470, 1720, 45, 620, "cyp"); cone(850, 1720, 45, 620, "cyp")
+if not JO: cone(470, 1720, 45, 620, "cyp"); cone(850, 1720, 45, 620, "cyp")
+def agave(x, z, r, y=-40, n=22):
+    rr = random.Random(int(x * 13 + z)).random; vs, fs = [], []
+    for i in range(n):
+        a = i * 2.399 + rr() * .3; ring = i / n; up = .35 + .9 * (1 - ring); L = r * (.55 + .45 * ring)
+        d = Vector((math.cos(a), math.sin(a), 0)); side = Vector((-d.y, d.x, 0))
+        base = W(x, y + 4, z); tip = base + (d * math.cos(up) * L + Vector((0, 0, math.sin(up) * L))) / 100
+        w = r * .09 / 100; mid = base + (tip - base) * .35 + Vector((0, 0, .02))
+        o = len(vs); vs += [base - side * w * .6, mid - side * w, tip, mid + side * w, base + side * w * .6]
+        fs.append((o, o + 1, o + 2, o + 3, o + 4))
+    add_geo("agave", vs, fs, smooth=True)
+def amphora(x, z, h, y=-40):
+    bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=28, v_segments=18, radius=1)
+    for v in bm.verts:
+        t = (v.co.z + 1) / 2; k = .55 + .45 * math.sin(math.pi * min(1, t * 1.15)) if t < .86 else .32
+        v.co.x *= k; v.co.y *= k
+    from_bm(bm, "terra", Matrix.Translation(W(x, y + h / 2, z)) @ Matrix.Diagonal((h * .32 / 100, h * .32 / 100, h / 200, 1)))
+if JO:   # Mediterranean dry garden: gravel, olives, pomegranate, agaves, grasses, silver & aromatic shrubs
+    box(920, 1440, 1250, 1720, -40, -38.5, "gravel")
+    tree(960, 1690, 125, 380, "olive", "olive", -38); cyl(935, 1675, 8, -38, 110, "trunk", 8); cyl(990, 1705, 7, -38, 100, "trunk", 8)
+    tree(330, 1490, 75, 260, "leaf2", "leaf", -38, n=7)                                # pomegranate
+    for _ in range(10): ball(330 + (rnd() - .5) * 110, 1490 + (rnd() - .5) * 110, 5, 140 + rnd() * 70, "pomfruit", disp=0, sub=2)
+    for (x, z) in ((470, 1705), (850, 1705)):                                          # amphorae instead of cypresses
+        box(x - 32, z - 32, x + 32, z + 32, -40, -10, "stone"); amphora(x, z, 105, -10)
+    box(590, 1690, 750, 1730, -40, 4, "stone"); box(580, 1685, 760, 1735, 4, 10, "trav")   # stone bench at the path end
+    for (x, z, r) in ((975, 1480, 55), (1200, 1700, 60), (1265, 1150, 50), (-10, 1660, 55), (400, 1690, 45)): agave(x, z, r)
+    for (x, z) in ((1250, 1430), (-20, 1445)):
+        cyl(x, z, 34, -40, 30, "terra", 32, r2=26); agave(x, z, 55, 30)
+    drift(960, 1530, 1240, 1600, 12, 22, "stipa"); drift(470, 1470, 545, 1690, 8, 20, "stipa"); drift(795, 1470, 870, 1690, 8, 20, "stipa")
+    drift(1140, 1450, 1245, 1530, 10, 20, "sant"); drift(940, 1620, 1010, 1710, 8, 20, "sant"); drift(60, 1630, 400, 1700, 12, 18, "sant")
+    drift(1150, 1560, 1245, 1700, 10, 24, "rose"); drift(250, 1440, 410, 1520, 8, 22, "lav")
 box(1450, 960, 1540, 1040, -40, -30, "oak"); box(1530, 950, 1545, 1050, -40, 210, "stone")
 cyl(1520, 1000, 2, 190, 210, "corten", 8)
 box(1390, -340, 1520, -250, -40, 110, "woak"); box(1385, -345, 1525, -245, 110, 125, "tile")
@@ -460,6 +585,7 @@ for i in range(26):
 HARD = [(-5, -5, 1240, 1071), (0, 1041, 1440, 1434), (590, -430, 850, 0), (550, 1430, 790, 1720), (30, 1430, 430, 1710),
         (410, 1430, 560, 1720), (780, 1430, 930, 1720), (920, 1440, 1250, 1605), (1280, 1450, 1530, 1740),
         (1440, 950, 1550, 1055), (1380, -350, 1530, -145), (-50, 1430, 45, 1710), (1160, 1390, 1240, 1435)]
+if JO: HARD += [(915, 1430, 1260, 1745), (-60, 1420, 1290, 1460), (1230, 1410, 1290, 1470)]
 gv, gf = [], []
 for gx in range(-900, 2500, 50):
     for gz in range(-800, 2800, 50):
@@ -486,9 +612,16 @@ for (layer, mname), bk in BK.items():
             uvl.data[li].uv = (co.y, co.z) if ax == 0 else (co.x, co.z) if ax == 1 else (co.x, co.y)
     me.materials.append(MATS[mname])
     ob = bpy.data.objects.new(me.name, me); COLL[layer].objects.link(ob); OBJ.append((mname, ob))
-    if mname in ("wall", "concrete", "oak", "woak", "trav", "stone", "corten", "pave", "white"):
-        bv = ob.modifiers.new("bevel", "BEVEL"); bv.width = .006; bv.segments = 2; bv.limit_method = "ANGLE"
-        bv.harden_normals = False
+    BEV = {"wall": .006, "concrete": .006, "oak": .006, "woak": .006, "trav": .006, "stone": .008, "corten": .004,
+           "pave": .004, "white": .006, "frame": .002, "boards": .002}
+    if JO and layer in ("ground", "pergola", "site", "first"):
+        BEV.update({"linen": .055, "linen2": .055, "boucle": .07, "fab": .04, "fab2": .04, "rattan": .03, "oak": .012, "trav": .01})
+    if mname in BEV:
+        bv = ob.modifiers.new("bevel", "BEVEL"); bv.width = BEV[mname]; bv.segments = 6 if BEV[mname] > .02 else 2
+        bv.limit_method = "ANGLE"; bv.harden_normals = False
+        if BEV[mname] > .02:
+            sub = ob.modifiers.new("soft", "SUBSURF"); sub.levels = sub.render_levels = 1
+            me.polygons.foreach_set("use_smooth", [True] * len(me.polygons))
 
 # ------------------------------------------------------------------ vegetation: real leaves, flowers and grass blades
 # Every foliage mass becomes an emitter; small leaf sprigs, flower spikes and grass clumps are instanced on it.
@@ -580,8 +713,10 @@ P = {
     "lav":    (spikes("p_lav", S_stem, F_lav, 9, .32, .009, .07, seed=9), 260, 1.0),
     "gaura":  (spikes("p_gaura", S_stem, F_gaura, 7, .45, .008, .02, seed=10, wiry=True), 160, 1.0),
     "grassfx": (grass_clump("p_grass", L_grass, 9, .11, seed=11), 260, 1.0),
+    "stipa":  (grass_clump("p_stipa", leafmat("L_stipa", "#a8924e", "#e0d09a", .8, .4), 30, .55, seed=12), 120, 1.0),
+    "sant":   (sprig("p_sant", L_olive, .02, .006, 14, .09, spread=1.3, seed=13), 2500, 1.0),
 }
-UPRIGHT = {"lav", "gaura", "grassfx"}
+UPRIGHT = {"lav", "gaura", "grassfx", "stipa"}
 for (mname, ob) in OBJ:
     if mname not in P: continue
     pr, dens, size = P[mname]
@@ -597,13 +732,13 @@ for (mname, ob) in OBJ:
         ps.rotation_mode = "NOR"; ps.rotation_factor_random = .55; ps.phase_factor_random = 2.0
     mod = ob.modifiers.new("veg", "PARTICLE_SYSTEM"); ob.particle_systems[-1].settings = ps
     ps.display_percentage = 2
-    ob.show_instancer_for_render = mname not in ("grassfx",)
+    ob.show_instancer_for_render = mname not in ("grassfx", "stipa")
     ob.show_instancer_for_viewport = True
     print("veg", ob.name, cnt, flush=True)
 
 # ------------------------------------------------------------------ light & world
 # North is (+X, +Y).  Afternoon sun from the south-west, ~35 deg high.
-SUN_AZ, SUN_EL = math.radians(200), math.radians(34)   # azimuth from +X counter-clockwise
+SUN_AZ, SUN_EL = math.radians(200), math.radians(22 if JO else 34)   # azimuth from +X counter-clockwise
 sd = Vector((math.cos(SUN_EL) * math.cos(SUN_AZ), math.sin(SUN_EL) * 0 + math.cos(SUN_EL) * math.sin(SUN_AZ), math.sin(SUN_EL)))
 sun = bpy.data.lights.new("sun", "SUN"); sun.energy = 4.2; sun.angle = math.radians(1.2)
 sun.color = (1.0, .93, .82)
@@ -664,6 +799,8 @@ CAMS = {
     "garden_eye": dict(eye=W(1650, 135, 2050), look=W(640, 135, 760), lens=22, shift=.15),
     # higher three-quarter view, as from a neighbour's balcony
     "garden_high": dict(eye=W(1700, 620, 2300), look=W(560, 150, 700), lens=30, shift=0, level=False),
+    # from the kitchen corner toward the sofa, vitrines and garden
+    "living_jo": dict(eye=W(1110, 140, 990), look=W(330, 120, 720), lens=20, shift=.06),
     # inside the living room, toward the kitchen
     "living": dict(eye=W(300, 145, 985), look=W(1100, 145, 650), lens=20, shift=.05),
     # close-up on planting (for checking the vegetation)
