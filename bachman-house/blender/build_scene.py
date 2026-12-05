@@ -1,0 +1,525 @@
+"""Bachman house, plot 194, Ga'ash: Blender scene + Cycles renders.
+
+Built from the same plan coordinates as ../index.html (cm, x right, z toward
+the garden, y up).  Blender axes: X = x, Y = -z, Z = y, metres, origin at the
+middle of the house.
+
+Run:  python3 build_scene.py --views garden_eye,garden_high --res 1600 --samples 128 --tag v01
+"""
+import argparse, math, os, sys
+import bpy, bmesh
+from mathutils import Vector, Matrix, noise
+
+ap = argparse.ArgumentParser()
+ap.add_argument("--views", default="garden_eye")
+ap.add_argument("--res", type=int, default=1600)
+ap.add_argument("--samples", type=int, default=128)
+ap.add_argument("--tag", default="v01")
+ap.add_argument("--no-render", action="store_true")
+A = ap.parse_args(sys.argv[1:] if "--" not in sys.argv else sys.argv[sys.argv.index("--") + 1:])
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(HERE, "..", "renders")
+
+bpy.ops.wm.read_factory_settings(use_empty=True)
+SC = bpy.context.scene
+
+CX, CZ, FL, HF, FH = 617, 533, 350, 320, 280
+def W(x, y, z):  # plan cm -> Blender metres
+    return Vector(((x - CX) / 100, -(z - CZ) / 100, y / 100))
+
+# ------------------------------------------------------------------ materials
+def node(nt, t, **kw):
+    n = nt.nodes.new(t)
+    for k, v in kw.items():
+        if k in n.inputs: n.inputs[k].default_value = v
+        else: setattr(n, k, v)
+    return n
+
+def hexc(h, a=1.0):
+    h = h.lstrip("#"); c = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+    return tuple(((v / 12.92) if v <= .04045 else ((v + .055) / 1.055) ** 2.4) for v in c) + (a,)
+
+MATS = {}
+def material(name, c1, c2=None, rough=.8, pat="noise", scale=4.0, bump=.15, metal=0.0,
+             trans=0.0, sheen=0.0, coat=0.0, rough2=None, extra=None):
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear()
+    out = node(nt, "ShaderNodeOutputMaterial")
+    b = node(nt, "ShaderNodeBsdfPrincipled")
+    nt.links.new(b.outputs[0], out.inputs[0])
+    b.inputs["Roughness"].default_value = rough
+    b.inputs["Metallic"].default_value = metal
+    if trans:
+        b.inputs["Transmission Weight"].default_value = trans; b.inputs["IOR"].default_value = 1.5
+    if sheen: b.inputs["Sheen Weight"].default_value = sheen
+    if coat: b.inputs["Coat Weight"].default_value = coat
+    geo = node(nt, "ShaderNodeNewGeometry"); uv = node(nt, "ShaderNodeTexCoord")
+    if c2 is None:
+        b.inputs["Base Color"].default_value = hexc(c1); fac = None
+    else:
+        if pat == "wood":
+            t = node(nt, "ShaderNodeTexWave", wave_type="BANDS", bands_direction="X", Scale=scale,
+                     Distortion=1.5, Detail=2.0)
+            mp = node(nt, "ShaderNodeMapping"); mp.inputs["Scale"].default_value = (.4, 6, 1)
+            nt.links.new(uv.outputs["UV"], mp.inputs[0]); nt.links.new(mp.outputs[0], t.inputs["Vector"])
+            fac = t.outputs["Fac"]
+        elif pat == "brick":
+            t = node(nt, "ShaderNodeTexBrick", Scale=1.0, **extra)
+            t.inputs["Color1"].default_value = (1, 1, 1, 1); t.inputs["Color2"].default_value = (.55, .55, .55, 1)
+            t.inputs["Mortar"].default_value = (0, 0, 0, 1)
+            nt.links.new(uv.outputs["UV"], t.inputs["Vector"])
+            n2 = node(nt, "ShaderNodeTexNoise", Scale=scale, Detail=6.0)
+            nt.links.new(geo.outputs["Position"], n2.inputs["Vector"])
+            sep = node(nt, "ShaderNodeRGBToBW"); nt.links.new(t.outputs["Color"], sep.inputs[0])
+            mx2 = node(nt, "ShaderNodeMath", operation="MULTIPLY_ADD")
+            nt.links.new(n2.outputs["Fac"], mx2.inputs[0]); mx2.inputs[1].default_value = .35
+            nt.links.new(sep.outputs[0], mx2.inputs[2])
+            fac = mx2.outputs[0]
+            # mortar as bump
+            bp = node(nt, "ShaderNodeBump", Strength=bump, Distance=.02)
+            nt.links.new(t.outputs["Fac"], bp.inputs["Height"]); nt.links.new(bp.outputs[0], b.inputs["Normal"])
+        elif pat == "voronoi":
+            t = node(nt, "ShaderNodeTexVoronoi", Scale=scale)
+            nt.links.new(geo.outputs["Position"], t.inputs["Vector"]); fac = t.outputs["Distance"]
+        else:
+            t = node(nt, "ShaderNodeTexNoise", Scale=scale, Detail=8.0, Roughness=.6)
+            nt.links.new(geo.outputs["Position"], t.inputs["Vector"]); fac = t.outputs["Fac"]
+        r = node(nt, "ShaderNodeValToRGB")
+        r.color_ramp.elements[0].color = hexc(c1); r.color_ramp.elements[1].color = hexc(c2)
+        r.color_ramp.elements[0].position = .3; r.color_ramp.elements[1].position = .7
+        nt.links.new(fac, r.inputs[0]); nt.links.new(r.outputs[0], b.inputs["Base Color"])
+        if rough2 is not None:
+            rr = node(nt, "ShaderNodeMapRange"); rr.inputs[3].default_value = rough; rr.inputs[4].default_value = rough2
+            nt.links.new(fac, rr.inputs[0]); nt.links.new(rr.outputs[0], b.inputs["Roughness"])
+        if pat != "brick" and bump:
+            bn = node(nt, "ShaderNodeTexNoise", Scale=scale * 12, Detail=10.0)
+            nt.links.new(geo.outputs["Position"], bn.inputs["Vector"])
+            bp = node(nt, "ShaderNodeBump", Strength=bump, Distance=.01)
+            nt.links.new(bn.outputs["Fac"], bp.inputs["Height"]); nt.links.new(bp.outputs[0], b.inputs["Normal"])
+    MATS[name] = m
+    return m
+
+brick = lambda w, h, mort, off=.5: dict(**{"Brick Width": w, "Row Height": h, "Mortar Size": mort,
+                                          "offset": off, "Mortar Smooth": .2, "Bias": 0.0})
+material("wall", "#e4d8c3", "#efe6d6", .92, scale=3, bump=.25)                     # sand-tone lime plaster
+material("concrete", "#b8b0a3", "#cfc8bc", .35, scale=1.5, bump=.03, rough2=.55)    # polished concrete
+material("oak", "#c09566", "#d0a87b", .55, pat="wood", scale=2.2, bump=0)           # natural oak
+material("woak", "#dcc6a6", "#e6d5bb", .5, pat="wood", scale=2.2, bump=0)           # white-washed oak
+material("parq", "#c9a072", "#ddbb91", .45, pat="wood", scale=2.0, bump=0, coat=.2)
+material("trav", "#d9c5a0", "#efe3cc", .3, scale=2.5, bump=.05, coat=.3)            # Sahara travertine
+material("corten", "#5e2c16", "#9a5228", .65, scale=6, bump=.3, metal=.35, rough2=.85)
+material("fab", "#e8e0d2", "#ddd3c2", 1.0, scale=40, bump=.3, sheen=.6)            # linen
+material("fab2", "#bba481", "#cbb593", 1.0, scale=40, bump=.3, sheen=.6)
+material("glass", "#f4f8f8", None, .02, trans=1.0)
+material("pave", "#d8ccb4", "#e6dcc8", .8, pat="brick", scale=3, bump=.6, extra=brick(.6, .6, .006, 0))
+material("stone", "#c6b391", "#e3d6bc", .85, pat="brick", scale=4, bump=1.0, extra=brick(.55, .28, .012, .45))
+material("tile", "#8e4a2e", "#c0734a", .7, pat="brick", scale=5, bump=1.0, extra=brick(.30, .38, .015, .5))
+material("gravel", "#b9aa8c", "#ece3cf", 1.0, pat="voronoi", scale=90, bump=.8)
+material("grass", "#5d7a35", "#8fa555", .95, scale=6, bump=.6)
+material("lawn", "#6c8a3c", "#9cb45f", .95, scale=8, bump=.6)
+material("leaf", "#3e5a26", "#6f8f42", .7, pat="voronoi", scale=18, bump=.9)
+material("leaf2", "#4f6c2e", "#86a052", .7, pat="voronoi", scale=18, bump=.9)
+material("olive", "#6c7a5c", "#a6b096", .75, pat="voronoi", scale=22, bump=.9)
+material("cyp", "#23361e", "#3f5a32", .8, pat="voronoi", scale=25, bump=.9)
+material("citrus", "#2f4a1c", "#567a30", .45, pat="voronoi", scale=20, bump=.8)
+material("orange", "#e07b1c", None, .4)
+material("lav", "#6a5a9a", "#9d8fc8", .9, pat="voronoi", scale=40, bump=1.0)
+material("rose", "#4e6440", "#7f9468", .9, pat="voronoi", scale=40, bump=1.0)      # rosemary/sage
+material("gaura", "#efeadf", "#d8d0c0", .9, pat="voronoi", scale=40, bump=1.0)
+material("terra", "#a65a38", "#c27a54", .85, scale=8, bump=.2)
+material("trunk", "#5a4634", "#8a7660", .9, scale=12, bump=.8)
+material("dark", "#2e2b28", None, .35)
+material("rug", "#ddd0ba", "#e8ddca", 1.0, scale=60, bump=.4, sheen=.5)
+material("white", "#f6f4ef", None, .3)
+material("soil", "#5c4a36", "#7a6449", 1.0, scale=20, bump=.6)
+material("sage", "#a3ae92", None, .95, sheen=.5)
+material("reed", "#bfa071", "#d8bf91", .9, pat="wood", scale=8, bump=0)
+material("mesh", "#bfb6a6", None, .9)
+
+# ------------------------------------------------------------------ geometry buckets
+class Bucket:
+    def __init__(s): s.v, s.f, s.sm = [], [], []
+BK = {}
+def bucket(layer, m):
+    return BK.setdefault((layer, m), Bucket())
+LAYER = ["site"]
+
+def add_geo(m, verts, faces, smooth=False, layer=None):
+    bk = bucket(layer or LAYER[0], m); o = len(bk.v)
+    bk.v.extend(verts); bk.f.extend([tuple(i + o for i in f) for f in faces]); bk.sm.extend([smooth] * len(faces))
+
+CUBE_F = [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
+def box(x0, z0, x1, z1, y0, y1, m, layer=None):
+    a, b = W(min(x0, x1), y0, max(z0, z1)), W(max(x0, x1), y1, min(z0, z1))
+    v = [Vector((a.x, a.y, a.z)), Vector((b.x, a.y, a.z)), Vector((b.x, b.y, a.z)), Vector((a.x, b.y, a.z)),
+         Vector((a.x, a.y, b.z)), Vector((b.x, a.y, b.z)), Vector((b.x, b.y, b.z)), Vector((a.x, b.y, b.z))]
+    add_geo(m, v, CUBE_F, layer=layer)
+
+def from_bm(bm, m, mat_world, disp=0.0, smooth=True, layer=None, seed=0):
+    bm.verts.ensure_lookup_table()
+    vs = []
+    for vt in bm.verts:
+        p = mat_world @ vt.co
+        if disp:
+            n = (mat_world.to_3x3() @ vt.co).normalized() if vt.co.length else Vector((0, 0, 1))
+            k = noise.noise(p * 2.2 + Vector((seed, seed * .7, 0)))
+            k += .5 * noise.noise(p * 6.0 + Vector((0, seed, seed)))
+            p = p + n * disp * k
+        vs.append(p)
+    add_geo(m, vs, [tuple(v.index for v in f.verts) for f in bm.faces], smooth, layer)
+    bm.free()
+
+def cyl(x, z, r, y0, y1, m, seg=28, r2=None, layer=None):
+    bm = bmesh.new()
+    bmesh.ops.create_cone(bm, cap_ends=True, segments=seg, radius1=r / 100, radius2=(r if r2 is None else r2) / 100,
+                          depth=(y1 - y0) / 100)
+    from_bm(bm, m, Matrix.Translation(W(x, (y0 + y1) / 2, z)), layer=layer)
+
+def ball(x, z, r, y, m, disp=.35, sub=3, layer=None):
+    bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=sub, radius=r / 100)
+    from_bm(bm, m, Matrix.Translation(W(x, y, z)), disp=disp * r / 100, layer=layer, seed=(x * 3 + z) % 97)
+
+# ------------------------------------------------------------------ walls with openings (port of seg())
+def seg(L, H, axis, f0, f1, frm, to, ops=()):
+    def P(a, b, y0, y1, k, d=0):
+        lo, hi = ((f0 + f1) / 2 - d, (f0 + f1) / 2 + d) if d else (f0, f1)
+        L.append((a, b, lo, hi, y0, y1, k) if axis == "x" else (lo, hi, a, b, y0, y1, k))
+    c = frm
+    for o in sorted(ops, key=lambda o: o["a"]):
+        a, b = o["a"], o["b"]
+        if a > c: P(c, a, 0, H, "w")
+        if o["t"] == "door": P(a, b, 220, H, "w")
+        else:
+            s = o["s"] if o["t"] == "win" else 0; h = o.get("h", 260)
+            if s > 0: P(a, b, 0, s, "w")
+            P(a, b, s, h, "g", 1.5)
+            if h < H: P(a, b, h, H, "w")
+            n = max(1, math.ceil((b - a) / 150))
+            for i in range(n + 1):
+                p = a + (b - a) * i / n; P(max(a, p - 2.5), min(b, p + 2.5), s, h, "f", 3)
+            P(a, b, s, s + 5, "f", 3); P(a, b, h - 5, h, "f", 3)
+        c = b
+    if to > c: P(c, to, 0, H, "w")
+
+def build_walls(L, base, layer):
+    for (x0, x1, z0, z1, y0, y1, k) in L:
+        box(x0, z0, x1, z1, base + y0, base + y1, {"w": "wall", "g": "glass", "f": "corten"}[k], layer)
+
+D = lambda a, b, t, **k: dict(a=a, b=b, t=t, **k)
+# ================= GROUND FLOOR
+PG = []; sg = lambda *a: seg(PG, HF, *a)
+sg("x", 0, 25, 0, 1235, [D(120, 320, "win", s=150, h=220), D(665, 775, "door"), D(980, 1080, "win", s=100, h=200)])
+sg("x", 1041, 1066, 0, 1235, [D(60, 150, "win", s=150, h=210), D(214, 326, "glass"), D(580, 1121, "glass")])
+sg("z", 0, 25, 25, 1041, [D(180, 320, "win", s=100, h=220)])
+sg("z", 1210, 1235, 25, 1041, [D(650, 1000, "win", s=105, h=220)])
+sg("z", 440, 452, 25, 480, [D(380, 465, "door")])
+sg("x", 480, 492, 25, 452, [D(70, 150, "door")])
+sg("z", 200, 212, 492, 1041)
+sg("z", 615, 627, 25, 250)
+sg("z", 800, 830, 25, 360)
+sg("x", 330, 360, 830, 1210, [D(840, 925, "door")])
+sg("z", 1008, 1020, 360, 470, [D(375, 445, "door")])
+sg("x", 458, 470, 1008, 1210)
+build_walls(PG, 0, "ground")
+
+LAYER[0] = "ground"
+box(0, 0, 1235, 1066, -40, 0, "concrete")
+box(115, 40, 275, 240, 0, 48, "fab"); box(110, 25, 280, 40, 0, 110, "oak")
+box(125, 45, 180, 85, 48, 60, "white"); box(210, 45, 265, 85, 48, 60, "white")
+box(60, 30, 105, 75, 0, 50, "oak"); box(285, 30, 330, 75, 0, 50, "oak")
+box(200, 420, 440, 480, 0, 240, "woak")
+box(150, 560, 200, 690, 0, 85, "oak"); box(150, 560, 200, 690, 85, 89, "trav")
+box(150, 710, 200, 760, 0, 42, "white")
+box(25, 820, 200, 1041, 0, 4, "trav"); box(25, 818, 150, 822, 4, 210, "glass")
+for i in range(10): box(535, 300 - (i + 1) * 24, 612, 300 - i * 24, 0, (i + 1) * 17.5, "oak")
+box(452, 25, 612, 60, 0, 175, "oak")
+for i in range(10): box(452, 60 + i * 24, 530, 60 + (i + 1) * 24, 0, 175 + (i + 1) * 17.5, "oak")
+box(667, 28, 720, 30, 0, 215, "corten"); box(720, 28, 773, 30, 0, 215, "corten")
+box(850, 30, 1000, 90, 0, 240, "woak")
+cyl(1153, 246, 38, 0, 42, "fab2"); box(1120, 270, 1186, 285, 42, 80, "fab2")
+box(1150, 380, 1200, 430, 0, 42, "white"); box(1030, 370, 1080, 400, 70, 85, "trav")
+box(806, 470, 1210, 545, 0, 240, "woak")
+box(1150, 600, 1210, 1030, 0, 86, "woak"); box(1146, 600, 1210, 1030, 86, 90, "trav")
+box(1160, 660, 1200, 720, 85, 91, "dark"); box(1160, 860, 1200, 940, 90, 92, "dark")
+box(905, 665, 1015, 935, 0, 88, "woak"); box(900, 660, 1020, 940, 88, 92, "trav")
+for z in (700, 770, 840, 910): cyl(870, z, 17, 0, 64, "oak", 18)
+for x in (935, 985): cyl(x, 965, 17, 0, 64, "oak", 18)
+box(360, 640, 640, 940, 0, 1, "rug")
+box(222, 548, 545, 600, 0, 75, "fab"); box(222, 600, 545, 640, 0, 42, "fab")
+box(222, 600, 262, 760, 0, 75, "fab"); box(262, 640, 355, 760, 0, 42, "fab")
+cyl(427, 801, 48, 0, 38, "oak"); cyl(488, 769, 40, 0, 45, "woak")
+for z in (748, 873): cyl(620, z, 36, 0, 42, "fab2"); box(650, z - 36, 668, z + 36, 0, 78, "fab2")
+box(347, 1005, 560, 1040, 0, 45, "oak"); box(380, 1036, 530, 1040, 95, 175, "dark")
+cyl(550, 474, 18, 0, 40, "terra"); ball(550, 474, 30, 75, "leaf")
+# pendant lights over the island (warm 2700K)
+PEND = [(960, 740), (960, 860)]
+for (x, z) in PEND: cyl(x, z, 14, 175, 195, "dark", 24, r2=4); cyl(x, z, .4, 195, HF, "dark", 6)
+
+# ================= FIRST FLOOR (+3.50)
+PF = []; sf = lambda *a: seg(PF, FH, *a)
+sf("x", 112, 137, 0, 404, [D(110, 260, "win", s=100, h=220)])
+sf("x", 0, 25, 440, 627, [D(490, 580, "win", s=140, h=210)])
+sf("z", 440, 452, 25, 137)
+sf("z", 615, 627, 25, 196)
+sf("x", 171, 196, 615, 1235, [D(700, 860, "glass", h=220), D(1030, 1170, "win", s=100, h=220)])
+sf("z", 0, 25, 137, 778, [D(520, 600, "win", s=150, h=210)])
+sf("z", 1210, 1235, 196, 778, [D(418, 540, "win", s=90, h=220)])
+sf("x", 753, 778, 0, 1235, [D(40, 140, "win", s=150, h=210), D(290, 370, "door"), D(410, 780, "glass", h=240), D(1020, 1180, "glass", h=220)])
+sf("x", 454, 466, 25, 392, [D(290, 375, "door")])
+sf("z", 392, 404, 137, 454)
+sf("z", 198, 210, 466, 753, [D(495, 570, "door")])
+sf("x", 549, 561, 210, 392, [D(300, 380, "door")])
+sf("z", 606, 618, 196, 606, [D(500, 585, "door")])
+sf("x", 606, 618, 618, 913)
+sf("z", 913, 925, 196, 753, [D(640, 725, "door")])
+build_walls(PF, FL, "first")
+
+LAYER[0] = "first"
+box(0, 0, 452, 1066, HF, FL, "concrete"); box(615, 0, 1235, 1066, HF, FL, "concrete")
+box(452, 0, 615, 25, HF, FL, "concrete"); box(452, 454, 615, 1066, HF, FL, "concrete")
+# smooth plaster ceiling under the slab (ground floor)
+box(25, 25, 452, 1041, HF - 1, HF, "white"); box(615, 25, 1210, 1041, HF - 1, HF, "white"); box(452, 454, 615, 1041, HF - 1, HF, "white")
+box(0, 137, 452, 778, FL, FL + 2, "parq"); box(615, 196, 1235, 778, FL, FL + 2, "parq"); box(452, 454, 615, 778, FL, FL + 2, "parq")
+box(0, 778, 1235, 1066, FL, FL + 2, "pave"); box(627, 0, 1235, 171, FL, FL + 2, "pave")
+box(452, 452, 615, 456, FL, FL + 100, "glass"); box(450, 300, 454, 454, FL, FL + 100, "glass")
+box(627, 0, 1235, 12, FL, FL + 100, "wall"); box(1222, 0, 1235, 171, FL, FL + 100, "wall")
+box(640, 14, 1215, 48, FL, FL + 55, "concrete")
+for x in range(670, 1210, 60): ball(x, 31, 26, FL + 70, "leaf" if x % 120 else "leaf2")
+box(0, 1052, 1235, 1066, FL, FL + 105, "glass"); box(0, 1050, 1235, 1066, FL + 100, FL + 105, "corten")
+box(0, 778, 12, 1066, FL, FL + 105, "wall"); box(1223, 778, 1235, 1066, FL, FL + 105, "wall")
+box(394, 790, 402, 1040, FL, FL + 200, "woak")
+box(15, 886, 192, 1046, FL, FL + 120, "concrete")
+for i in range(5): box(211, 890 + i * 30, 265, 915 + i * 30, FL, FL + 20 * (i + 1), "oak")
+for x in range(440, 1000, 55): ball(x, 1030, 24, FL + 30, "leaf" if x % 110 else "leaf2")
+cyl(1046, 910, 45, FL, FL + 45, "woak")
+for z in (822, 982): cyl(1137, z, 34, FL, FL + 40, "fab")
+box(25, 145, 225, 265, FL, FL + 48, "sage"); box(25, 145, 40, 265, FL, FL + 100, "oak")
+box(300, 145, 392, 205, FL, FL + 75, "oak"); box(339, 286, 392, 454, FL, FL + 240, "woak")
+box(40, 425, 150, 452, FL, FL + 45, "oak")
+box(705, 210, 905, 330, FL, FL + 48, "fab2"); box(890, 205, 905, 335, FL, FL + 100, "oak")
+box(625, 220, 690, 410, FL, FL + 240, "woak"); box(760, 545, 880, 600, FL, FL + 75, "oak")
+box(1005, 210, 1205, 330, FL, FL + 48, "fab"); box(1190, 205, 1205, 335, FL, FL + 100, "oak")
+box(925, 220, 988, 410, FL, FL + 240, "woak"); box(1060, 650, 1200, 720, FL, FL + 75, "oak")
+cyl(1165, 459, 36, FL, FL + 42, "fab2")
+box(15, 480, 60, 560, FL, FL + 85, "oak"); box(15, 480, 60, 560, FL + 85, FL + 89, "trav")
+box(25, 575, 65, 615, FL, FL + 42, "white")
+box(15, 650, 195, 745, FL, FL + 4, "trav"); box(70, 646, 195, 650, FL + 4, FL + 210, "glass")
+box(215, 580, 275, 700, FL, FL + 180, "white"); box(280, 690, 392, 750, FL, FL + 90, "trav")
+# ceiling of the first floor (so interiors are closed under the roof)
+box(0, 137, 1235, 778, FL + FH, FL + FH + 12, "wall")
+
+LAYER[0] = "pergola"
+for x in (412, 820, 1223): box(x - 7, 1048, x + 7, 1062, FL, FL + 245, "oak")
+box(405, 1046, 1230, 1064, FL + 245, FL + 262, "oak")
+box(405, 778, 1230, 790, FL + 245, FL + 262, "oak")
+for x in range(420, 1226, 50): box(x - 4, 782, x + 4, 1066, FL + 262, FL + 274, "woak")
+
+# ================= pitched tiled roof (proposal)
+LAYER[0] = "roof"
+EV = FL + FH; Z0, Z1, OV = 137, 778, 45
+run = (Z1 - Z0) / 2 + OV; ang = math.atan(.62); rise = math.tan(ang) * run; ZM = (Z0 + Z1) / 2
+TH = 14
+for sgn in (-1, 1):
+    ze, zr = ZM + sgn * run, ZM
+    ye, yr = EV + 8, EV + 8 + rise
+    pts = []
+    for (y_off) in (0, TH):
+        pts += [W(-50, ye + y_off, ze), W(1285, ye + y_off, ze), W(1285, yr + y_off, zr), W(-50, yr + y_off, zr)]
+    add_geo("tile", pts, CUBE_F)
+    box(-50, ze - 6, 1285, ze + 6, EV - 14, EV + 10, "woak")       # oak fascia
+box(-50, ZM - 12, 1285, ZM + 12, EV + rise + 14, EV + rise + 30, "tile")  # ridge
+gh = math.tan(ang) * (Z1 - Z0) / 2
+for xw in (0, 1210):
+    lip = math.tan(ang) * OV + 2
+    prof = [(Z0, 0), (Z1, 0), (Z1, lip), (ZM, gh + lip), (Z0, lip)]
+    v = [W(xw, EV + y, z) for (z, y) in prof] + [W(xw + 25, EV + y, z) for (z, y) in prof]
+    n = len(prof)
+    faces = [tuple(range(n))[::-1], tuple(range(n, 2 * n))] + [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)]
+    add_geo("wall", v, faces)
+box(440, 0, 627, 137, EV, EV + 20, "concrete")
+
+# ================= SITE
+LAYER[0] = "site"
+box(-6000, -6000, 7000, 7000, -60, -40, "grass")
+box(0, 1066, 1235, 1430, -40, -2, "pave")
+box(1235, 1041, 1440, 1434, -40, -2, "pave")
+for i in range(3): box(600, -270 + i * 90, 840, -180 + i * 90, -40, -40 + (i + 1) * 13, "pave")
+for i in range(6): box(670 + (i % 2) * 40, -420 + i * 25, 740 + (i % 2) * 40, -400 + i * 25, -40, -37, "pave")
+box(1015, 1140, 1148, 1375, 0, 75, "oak")
+for z in (1170, 1230, 1290, 1350): box(975, z - 20, 1005, z + 20, 0, 45, "oak"); box(1158, z - 20, 1188, z + 20, 0, 45, "oak")
+cyl(449, 1220, 48, 0, 45, "woak")
+for x in (339, 566): box(x - 40, 1320, x + 40, 1395, 0, 38, "fab"); box(x - 40, 1385, x + 40, 1400, 0, 70, "fab")
+box(380, 1072, 530, 1076, 95, 175, "dark")
+box(1335, 1041, 1410, 1434, 0, 88, "stone"); box(1331, 1041, 1414, 1434, 88, 92, "trav"); box(1345, 1330, 1400, 1400, 92, 100, "dark")
+bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=24, v_segments=12, radius=.42)
+bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < -1e-4], context="VERTS")
+from_bm(bm, "terra", Matrix.Translation(W(1372, 92, 1110)))                   # taboon
+
+LAYER[0] = "pergola"
+for x in (100, 433, 767, 1100):
+    for z in (1080, 1410): box(x - 7, z - 7, x + 7, z + 7, 0, 270, "oak")
+for z in (1080, 1410): box(93, z - 9, 1107, z + 9, 270, 290, "oak")
+for x in range(110, 1101, 55): box(x - 4, 1070, x + 4, 1420, 290, 302, "woak")
+for x in range(95, 1105, 3): box(x, 1070, x + 2.2, 1420, 302, 304, "reed")  # woven reed shading
+LAYER[0] = "site"
+
+import random
+random.seed(7)
+rnd = random.random
+def tree(x, z, r, h, m1="leaf", m2="leaf2", y0=-40):
+    cyl(x, z, r * .09, y0, y0 + h * .55, "trunk", 10, r2=r * .06)
+    rr = random.Random(x * 7 + z * 3).random
+    for i in range(7):
+        ball(x + (rr() - .5) * r, z + (rr() - .5) * r, r * (.45 + rr() * .25), y0 + h * .6 + rr() * h * .35, m1 if i % 2 else m2, disp=.45)
+def cone(x, z, r, h, m):
+    bm = bmesh.new()
+    bmesh.ops.create_cone(bm, cap_ends=True, segments=40, radius1=r / 100, radius2=.02, depth=h / 100)
+    bmesh.ops.subdivide_edges(bm, edges=bm.edges[:], cuts=14, use_grid_fill=True)
+    from_bm(bm, m, Matrix.Translation(W(x, -40 + h / 2 + 20, z)), disp=.12, seed=x % 50)
+    cyl(x, z, 8, -40, -20, "trunk", 8)
+def pot(x, z, r, y=0):
+    cyl(x, z, r, y, y + r * 1.4, "terra", 20, r2=r * .8)
+def drift(x0, z0, x1, z1, n, r, m, y=-40):
+    for _ in range(n): ball(x0 + rnd() * (x1 - x0), z0 + rnd() * (z1 - z0), r * (.7 + rnd() * .5), y + r * .6, m, disp=.3, sub=2)
+
+tree(1330, -182, 190, 620)
+box(560, 1434, 780, 1714, -40, -38, "gravel")
+for z in range(1460, 1700, 70):
+    o = 10 if z % 140 else -10; box(600 + o, z, 740 + o, z + 45, -38, -35, "pave")
+box(40, 1440, 420, 1700, -40, -38.5, "gravel")
+tree(200, 1560, 170, 430, "olive", "olive", -38)
+cyl(160, 1540, 9, -38, 120, "trunk", 8); cyl(235, 1585, 8, -38, 110, "trunk", 8)
+box(-40, 1620, 40, 1700, -40, 10, "stone")
+box(420, 1440, 450, 1714, -40, 5, "stone"); box(890, 1440, 920, 1714, -40, 5, "stone")
+drift(455, 1450, 555, 1700, 30, 20, "lav"); drift(785, 1450, 885, 1700, 30, 20, "lav")
+drift(930, 1450, 1240, 1520, 24, 24, "rose"); drift(930, 1530, 1240, 1600, 20, 16, "gaura")
+drift(-40, 1440, 30, 1610, 10, 22, "rose")
+box(930, 1610, 1240, 1714, -40, -39, "lawn")
+for z in (1460, 1560, 1660):
+    box(1290, z, 1520, z + 70, -40, 15, "corten"); box(1296, z + 6, 1514, z + 64, 15, 17, "soil")
+    drift(1305, z + 10, 1505, z + 60, 9, 13, "leaf" if z % 200 else "rose", -23)
+for z in (1150, 1330):
+    tree(1495, z, 80, 220, "citrus", "citrus")
+    for _ in range(8): ball(1495 + (rnd() - .5) * 90, z + (rnd() - .5) * 90, 5, 90 + rnd() * 90, "orange", disp=0, sub=2)
+tree(60, 1500, 130, 320, "leaf2", "leaf")
+cone(470, 1720, 45, 620, "cyp"); cone(850, 1720, 45, 620, "cyp")
+box(1450, 960, 1540, 1040, -40, -30, "oak"); box(1530, 950, 1545, 1050, -40, 210, "stone")
+cyl(1520, 1000, 2, 190, 210, "corten", 8)
+box(1390, -340, 1520, -250, -40, 110, "woak"); box(1385, -345, 1525, -245, 110, 125, "tile")
+box(1390, -250, 1520, -150, -40, 80, "mesh")
+box(1170, 1395, 1230, 1430, -2, 40, "stone"); tree(1200, 1412, 70, 260, "olive", "olive", 40)
+pot(130, 1100, 22); pot(175, 1120, 16); pot(1200, 1090, 20)
+for x in range(40, 1520, 60):
+    if x < 440 or x > 880: ball(x, 1730, 38, -5, "leaf" if x % 120 else "leaf2", disp=.35)
+for x in range(1250, 1520, 70): ball(x, -380, 35, -10, "leaf2")
+# stone cladding at chosen points
+box(326, 1066, 580, 1072, 0, HF, "stone", "ground")
+box(627, -6, 665, 0, 0, HF, "stone", "ground"); box(775, -6, 815, 0, 0, HF, "stone", "ground")
+box(665, -6, 775, 0, 220, HF, "stone", "ground")
+box(1235, 880, 1241, 1066, 0, HF, "stone", "ground")
+box(440, -6, 627, 0, FL, FL + FH, "stone", "first")
+LAYER[0] = "first"; pot(560, 960, 26, FL); tree(560, 960, 60, 190, "olive", "olive", FL + 30); pot(1180, 1010, 22, FL)
+LAYER[0] = "site"
+# soft background: low hills/neighbouring trees so the horizon is not empty
+for i in range(26):
+    a = i / 26 * 2 * math.pi; R = 2300 + rnd() * 400
+    tree(617 + math.cos(a) * R, 533 + math.sin(a) * R, 260 + rnd() * 120, 700 + rnd() * 300)
+
+# ------------------------------------------------------------------ objects (one per layer+material), box UVs in metres
+COLL = {}
+for (layer, mname), bk in BK.items():
+    if layer not in COLL:
+        c = bpy.data.collections.new(layer); SC.collection.children.link(c); COLL[layer] = c
+    me = bpy.data.meshes.new(f"{layer}_{mname}")
+    me.from_pydata([tuple(v) for v in bk.v], [], bk.f)
+    me.validate(); me.update()
+    me.polygons.foreach_set("use_smooth", bk.sm[:len(me.polygons)])
+    uvl = me.uv_layers.new(name="UV")
+    for p in me.polygons:
+        n = p.normal; ax = max(range(3), key=lambda i: abs(n[i]))
+        for li in p.loop_indices:
+            co = me.vertices[me.loops[li].vertex_index].co
+            uvl.data[li].uv = (co.y, co.z) if ax == 0 else (co.x, co.z) if ax == 1 else (co.x, co.y)
+    me.materials.append(MATS[mname])
+    ob = bpy.data.objects.new(me.name, me); COLL[layer].objects.link(ob)
+    if mname in ("wall", "concrete", "oak", "woak", "trav", "stone", "corten", "pave", "white"):
+        bv = ob.modifiers.new("bevel", "BEVEL"); bv.width = .006; bv.segments = 2; bv.limit_method = "ANGLE"
+        bv.harden_normals = False
+
+# ------------------------------------------------------------------ light & world
+# North is (+X, +Y).  Afternoon sun from the south-west, ~35 deg high.
+SUN_AZ, SUN_EL = math.radians(200), math.radians(34)   # azimuth from +X counter-clockwise
+sd = Vector((math.cos(SUN_EL) * math.cos(SUN_AZ), math.sin(SUN_EL) * 0 + math.cos(SUN_EL) * math.sin(SUN_AZ), math.sin(SUN_EL)))
+sun = bpy.data.lights.new("sun", "SUN"); sun.energy = 4.2; sun.angle = math.radians(1.2)
+sun.color = (1.0, .93, .82)
+so = bpy.data.objects.new("sun", sun); SC.collection.objects.link(so)
+so.rotation_euler = (-sd).to_track_quat("-Z", "Y").to_euler()
+
+world = bpy.data.worlds.new("sky"); SC.world = world; world.use_nodes = True
+wn = world.node_tree; wn.nodes.clear()
+sky = wn.nodes.new("ShaderNodeTexSky")
+try: sky.sky_type = "MULTIPLE_SCATTERING"
+except Exception: sky.sky_type = "SINGLE_SCATTERING"
+try:
+    sky.sun_disc = False; sky.sun_elevation = SUN_EL; sky.sun_rotation = math.atan2(sd.x, sd.y)
+    sky.altitude = 200; sky.air_density = 1.2; sky.aerosol_density = 1.5
+except Exception as e: print("sky opt", e)
+bg = wn.nodes.new("ShaderNodeBackground"); bg.inputs["Strength"].default_value = .22
+wo = wn.nodes.new("ShaderNodeOutputWorld")
+wn.links.new(sky.outputs[0], bg.inputs[0]); wn.links.new(bg.outputs[0], wo.inputs[0])
+
+# warm hidden interior light (2700K) so rooms behind the glass are not black
+def area(name, p, size, energy, col=(1, .85, .68)):
+    l = bpy.data.lights.new(name, "AREA"); l.size = size; l.energy = energy; l.color = col
+    o = bpy.data.objects.new(name, l); o.location = p; SC.collection.objects.link(o)
+    return o
+for (x, z) in PEND:
+    l = bpy.data.lights.new("pend", "POINT"); l.energy = 40; l.color = (1, .76, .5); l.shadow_soft_size = .08
+    o = bpy.data.objects.new("pend", l); o.location = W(x, 180, z); SC.collection.objects.link(o)
+area("living_cove", W(420, HF - 8, 800), 2.4, 220)
+area("kitchen_cove", W(1060, HF - 8, 800), 2.4, 160)
+
+# ------------------------------------------------------------------ render settings
+r = SC.render; r.engine = "CYCLES"
+cy = SC.cycles; cy.device = "CPU"; cy.samples = A.samples; cy.use_adaptive_sampling = True
+cy.adaptive_threshold = .02; cy.use_denoising = True
+try: cy.denoiser = "OPENIMAGEDENOISE"
+except Exception: pass
+cy.max_bounces = 8; cy.glossy_bounces = 4; cy.transmission_bounces = 8; cy.caustics_reflective = False; cy.caustics_refractive = False
+cy.blur_glossy = 1.0
+r.threads_mode = "AUTO"
+r.resolution_x = A.res; r.resolution_y = int(A.res * 9 / 16); r.resolution_percentage = 100
+r.image_settings.file_format = "PNG"
+try:
+    SC.view_settings.view_transform = "AgX"; SC.view_settings.look = "AgX - Medium High Contrast"
+except Exception as e: print("cm", e)
+SC.view_settings.exposure = 0.0
+
+# ------------------------------------------------------------------ cameras
+def camera(name, eye, look, lens=24, shift=0.0, level=True):
+    c = bpy.data.cameras.new(name); c.lens = lens; c.sensor_width = 36; c.shift_y = shift
+    c.clip_start = .05; c.clip_end = 300
+    o = bpy.data.objects.new(name, c); SC.collection.objects.link(o)
+    d = (look - eye)
+    if level: d.z = 0   # two-point perspective: verticals stay vertical, framing via shift
+    o.location = eye; o.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
+    return o
+CAMS = {
+    # standing on the lawn, eye height, looking back at the terrace and vitrines
+    "garden_eye": dict(eye=W(700, 135, 1660), look=W(560, 135, 900), lens=20, shift=.17),
+    # higher three-quarter view, as from a neighbour's balcony
+    "garden_high": dict(eye=W(1700, 620, 2300), look=W(560, 150, 700), lens=30, shift=0, level=False),
+    # inside the living room, toward the kitchen
+    "living": dict(eye=W(300, 145, 985), look=W(1100, 145, 650), lens=20, shift=.05),
+    # from the street side, at the entry
+    "entry": dict(eye=W(300, 125, -900), look=W(700, 125, 0), lens=24, shift=.2),
+}
+
+os.makedirs(OUT, exist_ok=True)
+for v in [s for s in A.views.split(",") if s]:
+    cam = camera(v, **CAMS[v]); SC.camera = cam
+    # interior shots: hide the outer trees so they do not cast long shadows into the room
+    r.filepath = os.path.join(OUT, f"{A.tag}_{v}.png")
+    if not A.no_render:
+        print("render", v, flush=True); bpy.ops.render.render(write_still=True); print("saved", r.filepath, flush=True)
+bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, f"bachman_{A.tag}.blend"), compress=True)
+print("done")
