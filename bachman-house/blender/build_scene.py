@@ -148,7 +148,7 @@ if A.style == "tuscan_nordic":
     material("woak", "#e8dcc8", "#f1e8d9", .5, pat="wood", scale=2.2, bump=0)
     material("parq", "#dcc29e", "#e9d6b6", .45, pat="wood", scale=2.0, bump=0, coat=.2)
     material("tile", "#9a5a3e", "#b98063", .75, pat="brick", scale=5, bump=1.0, extra=brick(.30, .38, .015, .5))
-    material("boards", "#cdbd a3".replace(" ", ""), "#e2d6c1", .85, pat="brick", scale=3, bump=.6, extra=brick(.12, 4.0, .005, 0))
+    material("boards", "#a8865e", "#c4a47c", .8, pat="brick", scale=3, bump=1.2, extra=brick(.12, 4.0, .009, 0))
 material("far", "#3e5a26", "#6f8f42", .7, pat="voronoi", scale=18, bump=.9)
 material("far2", "#4f6c2e", "#86a052", .7, pat="voronoi", scale=18, bump=.9)
 material("grassfx", "#55702f", None, 1.0)
