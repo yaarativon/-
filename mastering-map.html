@@ -33,26 +33,6 @@
   --sans:"Assistant","Segoe UI",Arial,sans-serif;
   color-scheme:light;
 }
-:root[data-theme=dark] #vitruvian image{filter:brightness(2.8) saturate(.6)}
-:root[data-theme=dark]{
-  --ground:#1C1813;--surface:#26211A;--surface-sunk:#2F2820;--plate:#211C16;--ink:#F2EADC;--muted:#B8A992;--hairline:#4A4034;--sepia:#B8946A;--axis:#C9B497;
-  --lev:#D9735E;--lev-ink:#E8907C;--lev-tint:#3A2620;--yanshuf:#5E8FC2;--yanshuf-ink:#8DB6DE;--yanshuf-tint:#1F2B38;
-  --pil:#7E9C62;--pil-ink:#A9C48E;--pil-tint:#252E1D;--shor:#8A8378;--shor-ink:#C9C1B5;--shor-tint:#2D2A26;
-  --atzmi:#E0B65A;--atzmi-ink:#E3BE6E;--atzmi-tint:#3A3020;--habar:#F08A80;--habar-tint:#3A1E1B;--sepia-ink:#C9B497;--sepia-tint:#2F2820;
-  --eyewhite:#F2EADC;--muzzle:#B8A992;
-  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 18px rgba(0,0,0,.3);--shadow-lg:0 2px 4px rgba(0,0,0,.4),0 24px 64px rgba(0,0,0,.6);
-  color-scheme:dark;
-}
-@media (prefers-color-scheme:dark){:root:not([data-theme]) #vitruvian image{filter:brightness(2.8) saturate(.6)}
-:root:not([data-theme]){
-  --ground:#1C1813;--surface:#26211A;--surface-sunk:#2F2820;--plate:#211C16;--ink:#F2EADC;--muted:#B8A992;--hairline:#4A4034;--sepia:#B8946A;--axis:#C9B497;
-  --lev:#D9735E;--lev-ink:#E8907C;--lev-tint:#3A2620;--yanshuf:#5E8FC2;--yanshuf-ink:#8DB6DE;--yanshuf-tint:#1F2B38;
-  --pil:#7E9C62;--pil-ink:#A9C48E;--pil-tint:#252E1D;--shor:#8A8378;--shor-ink:#C9C1B5;--shor-tint:#2D2A26;
-  --atzmi:#E0B65A;--atzmi-ink:#E3BE6E;--atzmi-tint:#3A3020;--habar:#F08A80;--habar-tint:#3A1E1B;--sepia-ink:#C9B497;--sepia-tint:#2F2820;
-  --eyewhite:#F2EADC;--muzzle:#B8A992;
-  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 18px rgba(0,0,0,.3);--shadow-lg:0 2px 4px rgba(0,0,0,.4),0 24px 64px rgba(0,0,0,.6);
-  color-scheme:dark;
-}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--ground);color:var(--ink);font:400 15px/23px var(--sans);overflow-x:clip}
 button{font:inherit;color:inherit;cursor:pointer}
@@ -229,7 +209,7 @@ dialog::backdrop{background:rgba(43,34,25,.5)}
   </defs>
 
   <!-- paper grain + double-rule plate border with corner ornaments -->
-  <rect width="1800" height="1400" filter="url(#stain)" opacity=".5"/>
+  <rect width="1800" height="1400" filter="url(#stain)" opacity=".28"/>
   <rect width="1800" height="1400" filter="url(#grain)" opacity=".18"/>
   <rect x="20" y="20" width="1760" height="1360" rx="6" fill="none" stroke="var(--sepia)" stroke-width="1.2" opacity=".55"/>
   <rect x="28" y="28" width="1744" height="1344" rx="3" fill="none" stroke="var(--sepia)" stroke-width=".6" opacity=".45"/>
