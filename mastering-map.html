@@ -12,13 +12,13 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Frank+Ruhl+Libre:wght@400;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: חם, מכבד, עמוק ונגיש – מפה של ספר עיון ישן ולא ממשק טכנולוגי
-   IDEA: לוח קלף של מפה עתיקה – האדם הוויטרובי בתוך המעגל והריבוע, וסביבו ארבעת האשכולות
-   PICTURE: ה-SVG של המעגל, הריבוע, הצירים והסמלים – הוא עצמו הממשק
+/* VOICE: חם, מכבד ועמוק, כמו לוח מתוך ספר עיון עתיק ולא כמו אפליקציה
+   IDEA: לוח חרוט של אסטרולב: טבעת מעלות סביב המעגל, האדם הוויטרובי בקו דק, מסגרת כפולה
+   PICTURE: המפה היא הממשק. כל סמל הוא מדליון חרוט, וכל מושג מתחבר לקשרים שלו כשמצביעים עליו
    COLOUR and TYPE: קלף וספיה, חמישה צבעי אשכול; Frank Ruhl Libre לכותרות, Assistant לגוף
-   LAYOUT: קנבס 1800×1400 שמתכווץ לרוחב המסך; מתחת ל-900px הכרטיסים יורדים לעמודה אחת */
+   LAYOUT: קנבס 1800×1400 לפי המפרט שמתכווץ לרוחב המסך; מתחת ל-900px הכרטיסים יורדים לעמודה */
 :root{
-  --ground:#F6EFE2;--surface:#FBF7EF;--surface-sunk:#EDE3D0;--ink:#2B2219;--muted:#6B5D4E;--hairline:#D9CBB2;--sepia:#8C6E4A;--axis:#5A4A38;
+  --ground:#F6EFE2;--surface:#FBF7EF;--surface-sunk:#EDE3D0;--plate:#F9F4EA;--ink:#2B2219;--muted:#6B5D4E;--hairline:#D9CBB2;--sepia:#8C6E4A;--axis:#5A4A38;
   --lev:#C0533F;--lev-ink:#A3412E;--lev-tint:#F3DCD3;
   --yanshuf:#3B6EA0;--yanshuf-ink:#2B5784;--yanshuf-tint:#DCE6F0;
   --pil:#5C7A42;--pil-ink:#4C6936;--pil-tint:#E2E9D6;
@@ -26,40 +26,35 @@
   --atzmi:#D4A13A;--atzmi-ink:#80591A;--atzmi-tint:#F5E7C6;
   --habar:#A3261C;--habar-tint:#F6DAD5;
   --sepia-ink:#5A4A38;--sepia-tint:#EDE3D0;
+  --eye:#2B2219;--eyewhite:#FBF7EF;--muzzle:#D9CBB2;
   --shadow:0 1px 2px rgba(60,40,20,.08),0 6px 18px rgba(60,40,20,.08);
-  --shadow-lg:0 2px 4px rgba(60,40,20,.12),0 18px 48px rgba(60,40,20,.22);
+  --shadow-lg:0 2px 4px rgba(60,40,20,.12),0 24px 64px rgba(60,40,20,.26);
   --serif:"Frank Ruhl Libre","David Libre",Georgia,serif;
   --sans:"Assistant","Segoe UI",Arial,sans-serif;
   color-scheme:light;
 }
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
-  --ground:#1C1813;--surface:#26211A;--surface-sunk:#2F2820;--ink:#F2EADC;--muted:#B8A992;--hairline:#4A4034;--sepia:#B8946A;--axis:#C9B497;
-  --lev:#D9735E;--lev-ink:#E8907C;--lev-tint:#3A2620;
-  --yanshuf:#5E8FC2;--yanshuf-ink:#8DB6DE;--yanshuf-tint:#1F2B38;
-  --pil:#7E9C62;--pil-ink:#A9C48E;--pil-tint:#252E1D;
-  --shor:#8A8378;--shor-ink:#C9C1B5;--shor-tint:#2D2A26;
-  --atzmi:#E0B65A;--atzmi-ink:#E3BE6E;--atzmi-tint:#3A3020;
-  --habar:#F08A80;--habar-tint:#3A1E1B;--sepia-ink:#C9B497;--sepia-tint:#2F2820;
-  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 18px rgba(0,0,0,.3);--shadow-lg:0 2px 4px rgba(0,0,0,.4),0 18px 48px rgba(0,0,0,.55);
-  color-scheme:dark;
-}
-:root:not([data-theme=light]) #vitruvian{opacity:.18}}
-:root[data-theme=dark] #vitruvian{opacity:.18}
 :root[data-theme=dark]{
-  --ground:#1C1813;--surface:#26211A;--surface-sunk:#2F2820;--ink:#F2EADC;--muted:#B8A992;--hairline:#4A4034;--sepia:#B8946A;--axis:#C9B497;
-  --lev:#D9735E;--lev-ink:#E8907C;--lev-tint:#3A2620;
-  --yanshuf:#5E8FC2;--yanshuf-ink:#8DB6DE;--yanshuf-tint:#1F2B38;
-  --pil:#7E9C62;--pil-ink:#A9C48E;--pil-tint:#252E1D;
-  --shor:#8A8378;--shor-ink:#C9C1B5;--shor-tint:#2D2A26;
-  --atzmi:#E0B65A;--atzmi-ink:#E3BE6E;--atzmi-tint:#3A3020;
-  --habar:#F08A80;--habar-tint:#3A1E1B;--sepia-ink:#C9B497;--sepia-tint:#2F2820;
-  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 18px rgba(0,0,0,.3);--shadow-lg:0 2px 4px rgba(0,0,0,.4),0 18px 48px rgba(0,0,0,.55);
+  --ground:#1C1813;--surface:#26211A;--surface-sunk:#2F2820;--plate:#211C16;--ink:#F2EADC;--muted:#B8A992;--hairline:#4A4034;--sepia:#B8946A;--axis:#C9B497;
+  --lev:#D9735E;--lev-ink:#E8907C;--lev-tint:#3A2620;--yanshuf:#5E8FC2;--yanshuf-ink:#8DB6DE;--yanshuf-tint:#1F2B38;
+  --pil:#7E9C62;--pil-ink:#A9C48E;--pil-tint:#252E1D;--shor:#8A8378;--shor-ink:#C9C1B5;--shor-tint:#2D2A26;
+  --atzmi:#E0B65A;--atzmi-ink:#E3BE6E;--atzmi-tint:#3A3020;--habar:#F08A80;--habar-tint:#3A1E1B;--sepia-ink:#C9B497;--sepia-tint:#2F2820;
+  --eyewhite:#F2EADC;--muzzle:#B8A992;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 18px rgba(0,0,0,.3);--shadow-lg:0 2px 4px rgba(0,0,0,.4),0 24px 64px rgba(0,0,0,.6);
   color-scheme:dark;
 }
+@media (prefers-color-scheme:dark){:root:not([data-theme]){
+  --ground:#1C1813;--surface:#26211A;--surface-sunk:#2F2820;--plate:#211C16;--ink:#F2EADC;--muted:#B8A992;--hairline:#4A4034;--sepia:#B8946A;--axis:#C9B497;
+  --lev:#D9735E;--lev-ink:#E8907C;--lev-tint:#3A2620;--yanshuf:#5E8FC2;--yanshuf-ink:#8DB6DE;--yanshuf-tint:#1F2B38;
+  --pil:#7E9C62;--pil-ink:#A9C48E;--pil-tint:#252E1D;--shor:#8A8378;--shor-ink:#C9C1B5;--shor-tint:#2D2A26;
+  --atzmi:#E0B65A;--atzmi-ink:#E3BE6E;--atzmi-tint:#3A3020;--habar:#F08A80;--habar-tint:#3A1E1B;--sepia-ink:#C9B497;--sepia-tint:#2F2820;
+  --eyewhite:#F2EADC;--muzzle:#B8A992;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 18px rgba(0,0,0,.3);--shadow-lg:0 2px 4px rgba(0,0,0,.4),0 24px 64px rgba(0,0,0,.6);
+  color-scheme:dark;
+}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--ground);color:var(--ink);font:400 15px/23px var(--sans);overflow-x:clip}
 button{font:inherit;color:inherit;cursor:pointer}
-:focus-visible{outline:3px solid var(--yanshuf);outline-offset:3px;border-radius:8px}
+:focus-visible{outline:3px solid var(--yanshuf);outline-offset:3px;border-radius:10px}
 .en{unicode-bidi:isolate;direction:ltr;display:inline-block}
 
 /* ---------- canvas ---------- */
@@ -68,101 +63,135 @@ button{font:inherit;color:inherit;cursor:pointer}
 #art{position:absolute;inset:0;width:1800px;height:1400px}
 .abs{position:absolute}
 
-.head{top:40px;right:64px;width:900px;text-align:right}
+.head{top:44px;right:72px;width:900px;text-align:right}
 .head h1{margin:0;font:700 56px/60px var(--serif);letter-spacing:-.5px}
-.head p{margin:10px 0 0;color:var(--muted);font-size:16px;line-height:24px}
-.credit{top:46px;left:40px;width:560px;color:var(--muted);font:600 13px/18px var(--sans)}
+.head p{margin:12px 0 0;color:var(--muted);font-size:16px;line-height:24px}
+.credit{top:52px;left:72px;width:560px;margin:0;color:var(--muted);font:600 13px/18px var(--sans)}
 .credit b{color:var(--ink)}
-.tools{top:84px;left:40px;display:flex;gap:8px}
-.chip{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--hairline);background:var(--surface);font:600 13px/18px var(--sans);color:var(--muted)}
-.chip[aria-pressed=true]{color:var(--ink);border-color:var(--sepia)}
+.tools{top:84px;left:72px;display:flex;gap:8px}
+.chip{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--hairline);background:var(--surface);font:600 14px/20px var(--sans);color:var(--ink);display:inline-flex;align-items:center;gap:8px}
+.chip:hover{border-color:var(--sepia)}
+.chip.primary{background:var(--ink);color:var(--ground);border-color:var(--ink)}
+.chip[aria-pressed=false]{color:var(--muted)}
 
-/* symbols */
-.sym{display:flex;align-items:center;gap:12px;padding:0;border:0;background:none;direction:ltr;border-radius:999px}
-.sym svg{width:128px;height:128px;flex:none;transition:transform .25s ease}
-.sym:hover svg,.sym:focus-visible svg{transform:scale(1.06)}
-.sym .nm{direction:rtl;text-align:right;font:700 26px/30px var(--serif)}
-.sym .nm small{display:block;font:400 13px/18px var(--sans);color:var(--muted)}
-.sym.below{flex-direction:column;gap:4px}
+/* medallion symbols */
+.sym{display:flex;align-items:center;gap:14px;padding:0;border:0;background:none;direction:ltr;border-radius:999px}
+.sym svg{width:128px;height:128px;flex:none;transition:transform .3s cubic-bezier(.2,.7,.3,1.2);filter:drop-shadow(0 3px 6px rgba(60,40,20,.14))}
+.sym:hover svg,.sym:focus-visible svg,.sym.on svg{transform:scale(1.07)}
+.sym .nm{direction:rtl;text-align:right;font:700 28px/30px var(--serif)}
+.sym .nm small{display:block;margin-top:4px;font:400 13px/18px var(--sans);color:var(--muted)}
+.sym.below{flex-direction:column;gap:6px}
 .sym.below .nm{text-align:center}
 
-/* axis labels */
 .ax{min-height:44px;padding:4px 10px;border:0;background:none;color:var(--muted);font:600 13px/18px var(--sans);border-radius:6px;white-space:nowrap}
-.ax:hover{background:var(--surface-sunk);color:var(--ink)}
+.ax:hover{color:var(--ink);background:var(--plate)}
 
-/* combination tags */
-.tag{width:150px;min-height:56px;border-radius:999px;border:1.5px solid var(--hairline);background:var(--surface);box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 10px}
-.tag b{font:700 14px/20px var(--sans)}
-.tag span{font:400 12px/16px var(--sans);color:var(--muted)}
-.tag:hover{border-color:var(--sepia)}
+.tag{width:150px;min-height:58px;border-radius:999px;border:1px solid var(--hairline);background:var(--surface);box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 10px;transition:border-color .2s,transform .2s}
+.tag b{font:700 15px/20px var(--sans)}
+.tag span{display:flex;align-items:center;gap:5px;font:400 12px/16px var(--sans);color:var(--muted)}
+.tag i{width:8px;height:8px;border-radius:999px;display:inline-block}
+.tag:hover,.tag.on{border-color:var(--sepia);transform:translateY(-1px)}
 
-.master{top:812px;left:790px;width:220px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--atzmi);background:var(--atzmi-tint);text-align:center;box-shadow:var(--shadow)}
-.master b{display:block;font:700 20px/26px var(--serif);color:var(--atzmi-ink)}
-.master span{display:block;font:400 12px/16px var(--sans);color:var(--ink);margin-top:2px}
+.master{top:810px;left:790px;width:220px;padding:5px;border-radius:16px;border:1px solid var(--atzmi);background:var(--surface);box-shadow:var(--shadow)}
+.master>div{border:1px solid var(--atzmi);border-radius:12px;background:var(--atzmi-tint);padding:10px 12px;text-align:center}
+.master b{display:block;font:700 21px/26px var(--serif);color:var(--atzmi-ink)}
+.master span{display:block;font:400 12px/17px var(--sans);color:var(--ink);margin-top:3px}
 
-.habar{top:1040px;left:404px;width:236px;height:104px;border-radius:14px;border:0;background:none;padding:10px 14px;text-align:right;color:var(--habar)}
-.habar b{display:block;font:700 14px/20px var(--sans)}
-.habar span{display:block;font:400 12px/16px var(--sans);color:var(--ink)}
+.habar{top:1040px;left:404px;width:236px;height:104px;border-radius:14px;border:0;background:none;padding:12px 16px;text-align:right}
+.habar b{display:block;font:700 15px/20px var(--serif);color:var(--habar)}
+.habar span{display:block;margin-top:2px;font:400 12px/16px var(--sans);color:var(--ink)}
 
-.swing{top:1306px;left:0;width:1800px;display:flex;justify-content:center;gap:24px}
-.sw{max-width:520px;min-height:56px;padding:10px 18px;border-radius:14px;border:1px solid var(--hairline);background:var(--surface);box-shadow:var(--shadow);text-align:right;display:flex;gap:12px;align-items:center}
-.sw .dot{flex:none;width:12px;height:12px;border-radius:999px}
-.sw b{font:700 15px/20px var(--sans)}
+.swing{top:1296px;left:0;width:1800px;display:flex;justify-content:center;gap:24px}
+.sw{max-width:540px;min-height:56px;padding:10px 20px;border-radius:999px;border:1px solid var(--hairline);background:var(--surface);text-align:right;display:flex;gap:12px;align-items:center}
+.sw:hover{border-color:var(--sepia)}
+.sw svg{flex:none;width:34px;height:34px}
+.sw b{font:700 16px/20px var(--serif)}
 .sw span{font:400 14px/20px var(--sans);color:var(--muted)}
 
-/* cards */
-.col{top:170px;width:360px;display:flex;flex-direction:column;gap:24px}
+/* dim everything unrelated while one concept is in focus */
+.mapel{transition:opacity .25s}
+#stage.focus .mapel:not(.rel){opacity:.22}
+#art .hl{transition:stroke .25s,stroke-width .25s,opacity .25s}
+
+/* side cards */
+.col{top:178px;width:360px;display:flex;flex-direction:column;gap:24px}
 .card{background:var(--surface);border:1px solid var(--hairline);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
 .card .bar{height:6px}
 .card .in{padding:16px 20px 18px}
+.card .ch{display:flex;align-items:center;gap:12px}
+.card .ch svg{width:44px;height:44px;flex:none}
 .card h3{margin:0;font:700 26px/32px var(--serif)}
-.card .ac{margin:2px 0 8px;font:600 13px/18px var(--sans);color:var(--muted)}
-.card p{margin:0}
-.card q,.card .q{display:block;margin:10px 0 0;font:400 16px/24px var(--serif);color:var(--muted);quotes:none}
-.card .draft{display:inline-block;margin-top:10px;padding:2px 8px;border-radius:6px;background:var(--atzmi-tint);color:var(--atzmi-ink);font:600 12px/18px var(--sans)}
-.more{margin-top:12px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--hairline);background:var(--ground);font:600 14px/20px var(--sans)}
+.card .ac{margin:0;font:600 13px/18px var(--sans);color:var(--muted)}
+.card p{margin:10px 0 0}
+.card .q{position:relative;display:block;margin:12px 0 0;padding-inline-start:22px;font:400 16px/24px var(--serif);color:var(--muted)}
+.card .q::before{content:"״";position:absolute;inset-inline-start:0;top:-4px;font:700 30px/1 var(--serif);color:var(--c)}
+.card .draft{display:inline-block;margin-top:12px;padding:2px 8px;border-radius:6px;background:var(--atzmi-tint);color:var(--atzmi-ink);font:600 12px/18px var(--sans)}
+.more{margin-top:14px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--hairline);background:var(--plate);font:600 14px/20px var(--sans)}
 .more:hover{border-color:var(--sepia)}
 .row{display:flex;flex-wrap:wrap;gap:8px}
 
 /* mobile list */
-#mob{display:none;padding:24px 16px 48px}
+#mob{display:none;padding:8px 16px 48px}
 #mob h2{font:700 22px/28px var(--serif);margin:32px 0 12px}
 #mob .col{position:static;width:auto}
 #mob .mhead h1{margin:0;font:700 34px/38px var(--serif)}
 #mob .mhead p{margin:8px 0 0;color:var(--muted)}
-#mob .mcredit{margin-top:12px;font:600 13px/18px var(--sans);color:var(--muted)}
-#mob .chips{display:flex;flex-wrap:wrap;gap:8px}
+#mob .mcredit{margin-top:10px;font:600 13px/18px var(--sans)}
+#mob .row{margin-top:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
 .mc{min-height:44px;padding:6px 14px;border-radius:999px;border:1px solid var(--hairline);background:var(--surface);font:600 14px/20px var(--sans);display:inline-flex;align-items:center;gap:8px}
+.mc:hover{border-color:var(--sepia)}
 .mc i{width:10px;height:10px;border-radius:999px;display:inline-block}
 
 /* dialog */
 dialog{padding:0;border:0;border-radius:28px;width:680px;max-width:calc(100vw - 32px);max-height:calc(100vh - 48px);background:var(--surface);color:var(--ink);box-shadow:var(--shadow-lg);overflow:auto}
-dialog::backdrop{background:rgba(43,34,25,.45)}
+dialog[open]{animation:pop .28s cubic-bezier(.2,.7,.3,1)}
+@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.98)}}
+dialog::backdrop{background:rgba(43,34,25,.5)}
 .dbar{height:10px}
-.din{padding:28px 40px 28px}
-.dtop{display:flex;align-items:flex-start;gap:16px}
-.dtop>div{flex:1}
+.din{padding:28px 40px 26px}
+.dtop{display:flex;align-items:center;gap:18px}
+.dtop .dt{flex:1}
+#dmed{width:72px;height:72px;flex:none}
+#dmed.dot{width:20px;height:20px;border-radius:999px;margin:0 26px}
 #dt{margin:0;font:700 36px/42px var(--serif)}
 #ds{margin:6px 0 0;font:600 14px/20px var(--sans);color:var(--muted)}
-.x{flex:none;width:44px;height:44px;border-radius:999px;border:1px solid var(--hairline);background:var(--ground);font:400 26px/1 var(--sans);display:grid;place-items:center}
-#db{margin:20px 0 0;font:400 18px/30px var(--sans)}
-#dq{margin:20px 0 0;padding:14px 18px;border-radius:14px;background:var(--surface-sunk);font:400 19px/28px var(--serif)}
+.x{flex:none;align-self:flex-start;width:44px;height:44px;border-radius:999px;border:1px solid var(--hairline);background:var(--plate);font:400 26px/1 var(--sans);display:grid;place-items:center}
+.x:hover{border-color:var(--sepia)}
+#db{margin:22px 0 0;font:400 18px/30px var(--sans)}
+#dq{position:relative;margin:22px 0 0;padding:16px 22px 16px 20px;padding-inline-start:52px;border-radius:14px;background:var(--surface-sunk);font:400 19px/28px var(--serif)}
+#dq::before{content:"״";position:absolute;inset-inline-start:18px;top:8px;font:700 44px/1 var(--serif);color:var(--c)}
 #dd{display:inline-block;margin-top:16px;padding:2px 10px;border-radius:6px;background:var(--atzmi-tint);color:var(--atzmi-ink);font:600 13px/20px var(--sans)}
-.dfoot{margin-top:24px;padding-top:16px;border-top:1px solid var(--hairline);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 24px}
+#dd[hidden],#dq[hidden],#tour[hidden]{display:none}
+.rel-h{margin:24px 0 10px;font:600 13px/18px var(--sans);color:var(--muted)}
+.dfoot{margin-top:24px;padding-top:14px;border-top:1px solid var(--hairline);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 24px}
 #dl{min-height:44px;display:inline-flex;align-items:center;color:var(--ink);font:700 15px/20px var(--sans);text-underline-offset:4px}
 #dsrc{font:400 13px/18px var(--sans);color:var(--muted)}
-#dd[hidden],#dq[hidden]{display:none}
-.dcred{margin-top:12px;font:400 12px/16px var(--sans);color:var(--muted)}
+#tour{margin-top:18px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px;border-radius:999px;background:var(--plate);border:1px solid var(--hairline)}
+#tour span{font:600 14px/20px var(--sans);color:var(--muted)}
+.dcred{margin:14px 0 0;font:400 12px/16px var(--sans);color:var(--muted)}
+
+/* one orchestrated entrance: the plate engraves itself */
+.draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.6s cubic-bezier(.5,0,.2,1) forwards}
+.fade{opacity:0;animation:fade .8s ease forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes fade{to{opacity:1}}
 
 @media (max-width:899px){
   #stage .col,#stage .head,#stage .credit,#stage .tools,#stage .swing{display:none}
   #mob{display:block}
-  dialog{width:100%;max-width:100%;margin:auto 0 0;border-radius:28px 28px 0 0;max-height:88vh}
+  dialog{width:100%;max-width:100%;margin:auto 0 0;border-radius:28px 28px 0 0;max-height:90vh}
+  dialog[open]{animation:sheet .3s cubic-bezier(.2,.7,.3,1)}
+  @keyframes sheet{from{transform:translateY(40px);opacity:0}}
   .din{padding:20px 20px 28px}
+  #dmed{width:56px;height:56px}
   #dt{font-size:30px;line-height:36px}
   #db{font-size:17px;line-height:28px}
 }
-@media (prefers-reduced-motion:reduce){.sym svg{transition:none}}
+@media (prefers-reduced-motion:reduce){
+  .draw{animation:none;stroke-dashoffset:0}.fade{animation:none;opacity:1}
+  dialog[open]{animation:none}.sym svg,.tag,.mapel{transition:none}
+}
 </style>
 </head>
 <body>
@@ -170,117 +199,136 @@ dialog::backdrop{background:rgba(43,34,25,.45)}
 <div id="wrap">
 <div id="stage">
 
-<!-- ===== Illustration layer ===== -->
+<!-- ===== Engraved plate ===== -->
 <svg id="art" viewBox="0 0 1800 1400" aria-hidden="true">
   <defs>
     <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M0 0L10 5L0 10z" fill="var(--axis)"/>
     </marker>
+    <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="8" height="8" fill="var(--habar-tint)"/>
+      <path d="M0 0V8" stroke="var(--habar)" stroke-width="1" opacity=".22"/>
+    </pattern>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch"/>
+      <feColorMatrix values="0 0 0 0 .35  0 0 0 0 .25  0 0 0 0 .15  0 0 0 .55 0"/>
+    </filter>
   </defs>
-  <!-- halo of the Higher Self -->
-  <circle cx="900" cy="780" r="372" fill="none" stroke="var(--atzmi)" stroke-width="2" stroke-dasharray="2 10" stroke-linecap="round" opacity=".7"/>
-  <!-- square -->
-  <rect x="600" y="520" width="600" height="600" fill="none" stroke="var(--sepia)" stroke-width="1.5" opacity=".55"/>
-  <!-- circle -->
-  <circle cx="900" cy="780" r="330" fill="var(--surface)" fill-opacity=".55" stroke="var(--sepia)" stroke-width="2"/>
-  <!-- Vitruvian figure -->
-  <g id="vitruvian" fill="none" stroke="var(--sepia)" stroke-linecap="round" stroke-linejoin="round" opacity=".28">
-    <circle cx="900" cy="560" r="36" stroke-width="6"/>
-    <path d="M900 596V622" stroke-width="10"/>
-    <path d="M864 640Q900 626 936 640L928 720Q922 770 912 792L888 792Q878 770 872 720Z" stroke-width="6"/>
-    <path d="M866 790Q900 816 934 790" stroke-width="6"/>
-    <circle cx="900" cy="780" r="3" fill="var(--sepia)" stroke="none"/>
-    <path d="M864 646H600M936 646H1200" stroke-width="10"/>
-    <path d="M864 646L707 511M936 646L1093 511" stroke-width="9"/>
-    <path d="M886 800L882 1120M914 800L918 1120" stroke-width="11"/>
-    <path d="M884 806L730 1063M916 806L1070 1063" stroke-width="10"/>
-    <path d="M870 1120H894M906 1120H930" stroke-width="6"/>
+
+  <!-- paper grain + double-rule plate border with corner ornaments -->
+  <rect width="1800" height="1400" filter="url(#grain)" opacity=".18"/>
+  <rect x="20" y="20" width="1760" height="1360" rx="6" fill="none" stroke="var(--sepia)" stroke-width="1.2" opacity=".55"/>
+  <rect x="28" y="28" width="1744" height="1344" rx="3" fill="none" stroke="var(--sepia)" stroke-width=".6" opacity=".45"/>
+  <g fill="var(--sepia)" opacity=".6">
+    <path d="M20 14l6 6-6 6-6-6z"/><path d="M1780 14l6 6-6 6-6-6z"/><path d="M20 1374l6 6-6 6-6-6z"/><path d="M1780 1374l6 6-6 6-6-6z"/>
   </g>
-  <!-- diagonal rhombus of combinations -->
-  <path d="M900 450L1230 780L900 1110L570 780Z" fill="none" stroke="var(--sepia)" stroke-width="1.5" stroke-dasharray="8 8" opacity=".7"/>
+
+  <!-- halo of the Higher Self -->
+  <circle class="fade" style="animation-delay:1.1s" cx="900" cy="780" r="372" fill="none" stroke="var(--atzmi)" stroke-width="2" stroke-dasharray="2 10" stroke-linecap="round" opacity=".7"/>
+  <!-- square -->
+  <rect x="600" y="520" width="600" height="600" fill="var(--plate)" stroke="none"/>
+  <rect class="draw" pathLength="1" x="600" y="520" width="600" height="600" fill="none" stroke="var(--sepia)" stroke-width="1.5" opacity=".55"/>
+  <!-- circle with an astrolabe degree ring -->
+  <circle cx="900" cy="780" r="330" fill="var(--plate)"/>
+  <g id="ticks" class="fade" style="animation-delay:.9s" stroke="var(--sepia)" stroke-linecap="round"></g>
+  <circle class="draw" pathLength="1" cx="900" cy="780" r="330" fill="none" stroke="var(--sepia)" stroke-width="2" transform="rotate(-90 900 780)"/>
+  <circle class="fade" style="animation-delay:.9s" cx="900" cy="780" r="346" fill="none" stroke="var(--sepia)" stroke-width=".8" opacity=".6"/>
+
+  <!-- Vitruvian figure: fine engraved contour -->
+  <g id="vitruvian" class="fade" style="animation-delay:.5s"></g>
+
+  <!-- rhombus of combinations: one edge per pair -->
+  <g class="fade" style="animation-delay:1s" fill="none" stroke-dasharray="8 8" stroke-linecap="round">
+    <path class="hl" id="e-hashgacha" d="M570 780L900 450" stroke="var(--sepia)" stroke-width="1.5" opacity=".7"/>
+    <path class="hl" id="e-intuition" d="M900 450L1230 780" stroke="var(--sepia)" stroke-width="1.5" opacity=".7"/>
+    <path class="hl" id="e-otzma" d="M1230 780L900 1110" stroke="var(--sepia)" stroke-width="1.5" opacity=".7"/>
+    <path class="hl" id="e-havnaya" d="M900 1110L570 780" stroke="var(--sepia)" stroke-width="1.5" opacity=".7"/>
+  </g>
   <!-- axes -->
-  <path d="M900 462V1098" stroke="var(--axis)" stroke-width="3" marker-start="url(#ah)" marker-end="url(#ah)"/>
-  <path d="M582 780H1218" stroke="var(--axis)" stroke-width="3" marker-start="url(#ah)" marker-end="url(#ah)"/>
-  <!-- wild bull zone -->
-  <path d="M510 874L522 1040" stroke="var(--habar)" stroke-width="2" stroke-dasharray="5 6"/>
-  <rect x="404" y="1040" width="236" height="104" rx="14" fill="var(--habar-tint)" stroke="var(--habar)" stroke-width="2" stroke-dasharray="7 6"/>
+  <path class="draw hl" id="a-metziut" pathLength="1" d="M900 462V1098" stroke="var(--axis)" stroke-width="3" marker-start="url(#ah)" marker-end="url(#ah)" style="animation-delay:.3s"/>
+  <path class="draw hl" id="a-yachasim" pathLength="1" d="M582 780H1218" stroke="var(--axis)" stroke-width="3" marker-start="url(#ah)" marker-end="url(#ah)" style="animation-delay:.3s"/>
+  <circle cx="900" cy="780" r="5" fill="var(--axis)"/>
+
+  <!-- wild bull: the shadow outside the circle -->
+  <g class="fade" style="animation-delay:1.3s">
+    <path class="hl" id="e-habar" d="M512 878L522 1040" stroke="var(--habar)" stroke-width="2" stroke-dasharray="5 6" fill="none"/>
+    <rect x="404" y="1040" width="236" height="104" rx="14" fill="url(#hatch)" stroke="var(--habar)" stroke-width="2" stroke-dasharray="7 6"/>
+  </g>
 </svg>
 
-<!-- ===== Text & buttons layer ===== -->
+<!-- ===== Text & buttons ===== -->
 <header class="abs head">
   <h1>מפת הסמכות השלמה</h1>
   <p>סמכות שלמה לאדם שלם · חמשת האשכולות, הצירים והמושגים שביניהם · לחצו על כל מושג להרחבה</p>
 </header>
-<p class="abs credit" style="margin:0">מבוסס על מודל "הסמכות השלמה" (<span class="en">MASTERING</span>) של <b>אריה טבעון</b> © כל הזכויות שמורות</p>
-<div class="abs tools">
-  <button class="chip" id="vitBtn" type="button" aria-pressed="true">הצגת האדם הוויטרובי</button>
+<p class="abs credit">מבוסס על מודל "הסמכות השלמה" (<span class="en">MASTERING</span>) של <b>אריה טבעון</b> © כל הזכויות שמורות</p>
+<div class="abs tools" style="top:84px">
+  <button class="chip primary" type="button" data-tour>סיור מודרך במפה</button>
+  <button class="chip" id="vitBtn" type="button" aria-pressed="true">האדם הוויטרובי</button>
 </div>
 
-<!-- symbols -->
-<button class="abs sym" data-k="atzmi" style="top:168px;left:676px" aria-label="הרחבה: העצמי הגבוה">
-  <span class="nm" aria-hidden="true" style="width:148px;color:var(--atzmi-ink)">העצמי הגבוה<small>האשכול החמישי · פיתוח מאוחר</small></span>
+<button class="abs sym mapel fade" data-k="atzmi" style="top:168px;left:670px;animation-delay:1.4s" aria-label="הרחבה: העצמי הגבוה">
+  <span class="nm" aria-hidden="true" style="width:152px;color:var(--atzmi-ink)">העצמי הגבוה<small>האשכול החמישי · פיתוח מאוחר</small></span>
   <svg viewBox="0 0 128 128" aria-hidden="true"><use href="#i-atzmi"/></svg>
 </button>
-<button class="abs sym" data-k="yanshuf" style="top:312px;left:720px" aria-label="הרחבה: ינשוף">
-  <span class="nm" aria-hidden="true" style="width:104px;color:var(--yanshuf-ink)">ינשוף</span>
+<button class="abs sym mapel fade" data-k="yanshuf" style="top:312px;left:716px;animation-delay:1.2s" aria-label="הרחבה: ינשוף">
+  <span class="nm" aria-hidden="true" style="width:106px;color:var(--yanshuf-ink)">ינשוף</span>
   <svg viewBox="0 0 128 128" aria-hidden="true"><use href="#i-yanshuf"/></svg>
 </button>
-<button class="abs sym below" data-k="lev" style="top:716px;left:1226px" aria-label="הרחבה: לב">
+<button class="abs sym below mapel fade" data-k="lev" style="top:716px;left:1226px;animation-delay:1.25s" aria-label="הרחבה: לב">
   <svg viewBox="0 0 128 128" aria-hidden="true"><use href="#i-lev"/></svg>
   <span class="nm" aria-hidden="true" style="color:var(--lev-ink)">לב</span>
 </button>
-<button class="abs sym below" data-k="shor" style="top:716px;left:446px" aria-label="הרחבה: שור">
+<button class="abs sym below mapel fade" data-k="shor" style="top:716px;left:446px;animation-delay:1.3s" aria-label="הרחבה: שור">
   <svg viewBox="0 0 128 128" aria-hidden="true"><use href="#i-shor"/></svg>
   <span class="nm" aria-hidden="true" style="color:var(--shor-ink)">שור</span>
 </button>
-<button class="abs sym" data-k="pil" style="top:1124px;left:720px" aria-label="הרחבה: פיל">
-  <span class="nm" aria-hidden="true" style="width:104px;color:var(--pil-ink)">פיל</span>
+<button class="abs sym mapel fade" data-k="pil" style="top:1124px;left:716px;animation-delay:1.35s" aria-label="הרחבה: פיל">
+  <span class="nm" aria-hidden="true" style="width:106px;color:var(--pil-ink)">פיל</span>
   <svg viewBox="0 0 128 128" aria-hidden="true"><use href="#i-pil"/></svg>
 </button>
 
-<!-- axis labels -->
-<button class="abs ax" data-k="metziut" style="top:470px;left:912px" aria-label="הרחבה: ציר המציאות והמשמעות">רוח · שמיים · חזון</button>
-<button class="abs ax" data-k="metziut" style="top:1046px;left:912px" aria-label="הרחבה: ציר המציאות והמשמעות">חומר · ארץ · מעשה</button>
-<button class="abs ax" data-k="yachasim" style="top:732px;left:596px" aria-label="הרחבה: ציר היחסים">נפרדות · מוגנות</button>
-<button class="abs ax" data-k="yachasim" style="top:732px;left:1090px" aria-label="הרחבה: ציר היחסים">קרבה · שייכות</button>
+<button class="abs ax mapel" data-k="metziut" style="top:468px;left:912px" aria-label="הרחבה: ציר המציאות והמשמעות">רוח · שמיים · חזון</button>
+<button class="abs ax mapel" data-k="metziut" style="top:1046px;left:912px" aria-label="הרחבה: ציר המציאות והמשמעות">חומר · ארץ · מעשה</button>
+<button class="abs ax mapel" data-k="yachasim" style="top:730px;left:598px" aria-label="הרחבה: ציר היחסים">נפרדות · מוגנות</button>
+<button class="abs ax mapel" data-k="yachasim" style="top:730px;left:1092px" aria-label="הרחבה: ציר היחסים">קרבה · שייכות</button>
 
-<!-- combination tags -->
-<button class="abs tag" data-k="hashgacha" style="top:600px;left:662px" aria-label="הרחבה: השגחה"><b>השגחה</b><span>שור + ינשוף</span></button>
-<button class="abs tag" data-k="intuition" style="top:600px;left:988px" aria-label="הרחבה: אינטואיציה"><b>אינטואיציה</b><span>ינשוף + לב</span></button>
-<button class="abs tag" data-k="otzma" style="top:912px;left:988px" aria-label="הרחבה: העצמת מסוגלות"><b>העצמת מסוגלות</b><span>לב + פיל</span></button>
-<button class="abs tag" data-k="havnaya" style="top:912px;left:662px" aria-label="הרחבה: הבנייה מונעת"><b>הבנייה מונעת</b><span>פיל + שור</span></button>
+<button class="abs tag mapel fade" data-k="hashgacha" style="top:600px;left:662px;animation-delay:1.5s" aria-label="הרחבה: השגחה"><b>השגחה</b><span><i style="background:var(--shor)"></i>שור + ינשוף<i style="background:var(--yanshuf)"></i></span></button>
+<button class="abs tag mapel fade" data-k="intuition" style="top:600px;left:988px;animation-delay:1.55s" aria-label="הרחבה: אינטואיציה"><b>אינטואיציה</b><span><i style="background:var(--yanshuf)"></i>ינשוף + לב<i style="background:var(--lev)"></i></span></button>
+<button class="abs tag mapel fade" data-k="otzma" style="top:912px;left:988px;animation-delay:1.6s" aria-label="הרחבה: העצמת מסוגלות"><b>העצמת מסוגלות</b><span><i style="background:var(--lev)"></i>לב + פיל<i style="background:var(--pil)"></i></span></button>
+<button class="abs tag mapel fade" data-k="havnaya" style="top:912px;left:662px;animation-delay:1.65s" aria-label="הרחבה: הבנייה מונעת"><b>הבנייה מונעת</b><span><i style="background:var(--pil)"></i>פיל + שור<i style="background:var(--shor)"></i></span></button>
 
-<!-- center -->
-<button class="abs master" data-k="master" aria-label="הרחבה: תודעת המאסטר">
+<button class="abs master mapel fade" data-k="master" style="animation-delay:1.7s" aria-label="הרחבה: תודעת המאסטר"><div>
   <b>תודעת המאסטר</b>
   <span>סמכות פנימית · גמישות תפקידית: לפתוח ולסגור כל אשכול לפי הצורך</span>
-</button>
+</div></button>
 
-<!-- wild bull -->
-<button class="abs habar" data-k="habar" aria-label="הרחבה: שור הבר">
+<button class="abs habar mapel fade" data-k="habar" style="animation-delay:1.4s" aria-label="הרחבה: שור הבר">
   <b>שור הבר · הצל</b>
   <span>מחוץ לגבול המעגל: אובדן שליטה, זעם, השפלה. תמיד כשל של הסמכות.</span>
 </button>
 
-<!-- bottom row -->
 <div class="abs swing">
-  <button class="sw" data-k="metutelet" aria-label="הרחבה: מטוטלת הסמכות"><i class="dot" style="background:var(--habar)"></i><span><b style="color:var(--habar)">מטוטלת הסמכות</b> · תנודה לא מאוזנת בין "סופר-לב" לשור הבר, וחוזר חלילה.</span></button>
-  <button class="sw" data-k="nadneda" aria-label="הרחבה: נדנדת הסמכות"><i class="dot" style="background:var(--pil)"></i><span><b style="color:var(--pil-ink)">נדנדת הסמכות</b> · חלוקת אשכולות משלימה בין הורים או אנשי צוות.</span></button>
+  <button class="sw mapel" data-k="metutelet" aria-label="הרחבה: מטוטלת הסמכות">
+    <svg viewBox="0 0 34 34" aria-hidden="true"><path d="M6 4H28M17 4L10 26" stroke="var(--habar)" stroke-width="2" stroke-linecap="round" fill="none"/><path d="M17 4L24 26" stroke="var(--habar)" stroke-width="1.2" stroke-dasharray="2 3" fill="none"/><circle cx="10" cy="27" r="4.5" fill="var(--habar)"/></svg>
+    <span><b style="color:var(--habar)">מטוטלת הסמכות</b> · תנודה לא מאוזנת בין "סופר-לב" לשור הבר, וחוזר חלילה.</span></button>
+  <button class="sw mapel" data-k="nadneda" aria-label="הרחבה: נדנדת הסמכות">
+    <svg viewBox="0 0 34 34" aria-hidden="true"><path d="M3 18L31 14" stroke="var(--pil)" stroke-width="2.5" stroke-linecap="round"/><path d="M17 16L12 28H22Z" fill="var(--pil)"/><circle cx="6" cy="12" r="3.5" fill="var(--lev)"/><circle cx="28" cy="8" r="3.5" fill="var(--shor)"/></svg>
+    <span><b style="color:var(--pil-ink)">נדנדת הסמכות</b> · חלוקת אשכולות משלימה בין הורים או אנשי צוות.</span></button>
 </div>
 
-<!-- side cards -->
 <div class="abs col" id="colR" style="left:1400px"></div>
 <div class="abs col" id="colL" style="left:40px"></div>
 
 </div>
 </div>
 
-<!-- ===== Mobile: content below the map ===== -->
 <section id="mob" aria-label="המושגים במפה">
   <div class="mhead">
     <h1>מפת הסמכות השלמה</h1>
     <p>סמכות שלמה לאדם שלם · חמשת האשכולות, הצירים והמושגים שביניהם · לחצו על כל מושג להרחבה</p>
-    <p class="mcredit">מבוסס על מודל "הסמכות השלמה" (<span class="en">MASTERING</span>) של אריה טבעון © כל הזכויות שמורות</p>
+    <p class="mcredit">מבוסס על מודל "הסמכות השלמה" (<span class="en">MASTERING</span>) של <b>אריה טבעון</b> © כל הזכויות שמורות</p>
+    <div class="row"><button class="chip primary" type="button" data-tour>סיור מודרך במפה</button></div>
   </div>
   <h2>האשכולות והצירים</h2>
   <div class="col" id="colM"></div>
@@ -288,82 +336,95 @@ dialog::backdrop{background:rgba(43,34,25,.45)}
   <div class="chips" id="chipsM"></div>
 </section>
 
-<!-- ===== Icon library ===== -->
+<!-- ===== Medallion library: tint disc, engraved double ring, figure with sepia outline ===== -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
-    <!-- Higher Self: soft sun -->
+    <g id="ring">
+      <circle cx="64" cy="64" r="62" fill="none" stroke="var(--sepia)" stroke-width="1.4"/>
+      <circle cx="64" cy="64" r="57" fill="none" stroke="var(--sepia)" stroke-width=".7" opacity=".7"/>
+    </g>
     <g id="i-atzmi">
-      <circle cx="64" cy="64" r="62" fill="var(--atzmi-tint)"/>
-      <g stroke="var(--atzmi)" stroke-width="5" stroke-linecap="round">
-        <path d="M64 14V26M64 102V114M14 64H26M102 64H114M28.6 28.6L37 37M91 91L99.4 99.4M28.6 99.4L37 91M91 37L99.4 28.6"/>
+      <circle cx="64" cy="64" r="62" fill="var(--atzmi-tint)"/><use href="#ring"/>
+      <g stroke="var(--atzmi)" stroke-width="4" stroke-linecap="round">
+        <path d="M64 15V27M64 101V113M15 64H27M101 64H113M29.4 29.4L37.8 37.8M90.2 90.2L98.6 98.6M29.4 98.6L37.8 90.2M90.2 37.8L98.6 29.4"/>
       </g>
-      <circle cx="64" cy="64" r="28" fill="none" stroke="var(--atzmi)" stroke-width="3"/>
-      <circle cx="64" cy="64" r="19" fill="var(--atzmi)"/>
+      <g stroke="var(--atzmi)" stroke-width="1.6" stroke-linecap="round" opacity=".7">
+        <path d="M82.7 18.8L79.3 27.1M108.2 45.3L100 48.7M108.2 82.7L100 79.3M82.7 109.2L79.3 100.9M45.3 109.2L48.7 100.9M19.8 82.7L28 79.3M19.8 45.3L28 48.7M45.3 18.8L48.7 27.1"/>
+      </g>
+      <circle cx="64" cy="64" r="27" fill="none" stroke="var(--atzmi)" stroke-width="2.2"/>
+      <circle cx="64" cy="64" r="19" fill="var(--atzmi)" stroke="var(--atzmi-ink)" stroke-width="1.6"/>
+      <path d="M55 58Q60 52 67 52" stroke="var(--eyewhite)" stroke-width="2.4" stroke-linecap="round" fill="none" opacity=".7"/>
     </g>
-    <!-- Owl on a branch -->
     <g id="i-yanshuf">
-      <circle cx="64" cy="64" r="62" fill="var(--yanshuf-tint)"/>
-      <path d="M20 100Q64 92 110 100" fill="none" stroke="var(--sepia)" stroke-width="5" stroke-linecap="round"/>
-      <path d="M40 40L36 22L50 32Q64 26 78 32L92 22L88 40Q96 54 94 70Q92 96 64 98Q36 96 34 70Q32 54 40 40Z" fill="var(--yanshuf)"/>
-      <path d="M48 74Q64 66 80 74Q80 92 64 94Q48 92 48 74Z" fill="#fff" opacity=".18"/>
-      <circle cx="51" cy="52" r="12" fill="#FBF7EF"/>
-      <circle cx="77" cy="52" r="12" fill="#FBF7EF"/>
-      <circle cx="52" cy="53" r="6" fill="#2B2219"/>
-      <circle cx="76" cy="53" r="6" fill="#2B2219"/>
-      <circle cx="54" cy="51" r="1.8" fill="#fff"/>
-      <circle cx="78" cy="51" r="1.8" fill="#fff"/>
-      <path d="M60 62L68 62L64 71Z" fill="var(--atzmi)"/>
-      <path d="M54 96V102M60 96V102M68 96V102M74 96V102" stroke="var(--atzmi)" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="64" cy="64" r="62" fill="var(--yanshuf-tint)"/><use href="#ring"/>
+      <path d="M18 101Q64 92 112 100" fill="none" stroke="var(--sepia)" stroke-width="5" stroke-linecap="round"/>
+      <path d="M96 98Q102 92 108 93" fill="none" stroke="var(--sepia)" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M41 40L37 23L51 32Q64 27 77 32L91 23L87 40Q95 54 93 71Q91 96 64 97Q37 96 35 71Q33 54 41 40Z" fill="var(--yanshuf)" stroke="var(--yanshuf-ink)" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M49 76Q64 68 79 76Q79 92 64 94Q49 92 49 76Z" fill="var(--eyewhite)" opacity=".22"/>
+      <path d="M55 80Q58 83 61 80M67 80Q70 83 73 80M58 87Q61 90 64 87Q67 90 70 87" stroke="var(--yanshuf-ink)" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+      <circle cx="51" cy="53" r="12.5" fill="var(--eyewhite)" stroke="var(--yanshuf-ink)" stroke-width="1.6"/>
+      <circle cx="77" cy="53" r="12.5" fill="var(--eyewhite)" stroke="var(--yanshuf-ink)" stroke-width="1.6"/>
+      <circle cx="52" cy="54" r="6" fill="var(--eye)"/><circle cx="76" cy="54" r="6" fill="var(--eye)"/>
+      <circle cx="54" cy="52" r="1.8" fill="#fff"/><circle cx="78" cy="52" r="1.8" fill="#fff"/>
+      <path d="M60 63L68 63L64 72Z" fill="var(--atzmi)" stroke="var(--atzmi-ink)" stroke-width="1.2" stroke-linejoin="round"/>
+      <path d="M55 96V102M60 96V102M68 96V102M73 96V102" stroke="var(--atzmi-ink)" stroke-width="2.6" stroke-linecap="round"/>
     </g>
-    <!-- Heart -->
     <g id="i-lev">
-      <circle cx="64" cy="64" r="62" fill="var(--lev-tint)"/>
+      <circle cx="64" cy="64" r="62" fill="var(--lev-tint)"/><use href="#ring"/>
       <path d="M64 100C40 84 26 70 26 52C26 40 35 31 46 31C54 31 60 35 64 42C68 35 74 31 82 31C93 31 102 40 102 52C102 70 88 84 64 100Z" fill="var(--lev)" stroke="var(--sepia)" stroke-width="2.5" stroke-linejoin="round"/>
-      <ellipse cx="45" cy="47" rx="7" ry="4.5" transform="rotate(-35 45 47)" fill="#fff" opacity=".55"/>
+      <path d="M64 92C48 81 37 71 35 58" stroke="var(--lev-ink)" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".7"/>
+      <ellipse cx="45" cy="47" rx="7" ry="4.5" transform="rotate(-35 45 47)" fill="#fff" opacity=".6"/>
     </g>
-    <!-- Calm, sated bull, front view -->
     <g id="i-shor">
-      <circle cx="64" cy="64" r="62" fill="var(--shor-tint)"/>
-      <path d="M38 40Q22 38 18 22Q30 32 42 32" fill="none" stroke="var(--sepia)" stroke-width="6" stroke-linecap="round"/>
-      <path d="M90 40Q106 38 110 22Q98 32 86 32" fill="none" stroke="var(--sepia)" stroke-width="6" stroke-linecap="round"/>
-      <ellipse cx="28" cy="50" rx="11" ry="6" transform="rotate(20 28 50)" fill="var(--shor)"/>
-      <ellipse cx="100" cy="50" rx="11" ry="6" transform="rotate(-20 100 50)" fill="var(--shor)"/>
-      <path d="M40 38Q64 28 88 38Q94 60 86 78Q80 90 64 90Q48 90 42 78Q34 60 40 38Z" fill="var(--shor)"/>
-      <ellipse cx="64" cy="86" rx="22" ry="15" fill="#D9CBB2"/>
-      <ellipse cx="56" cy="87" rx="3.2" ry="4.2" fill="#5A4A38"/>
-      <ellipse cx="72" cy="87" rx="3.2" ry="4.2" fill="#5A4A38"/>
-      <path d="M46 58Q52 62 58 58M70 58Q76 62 82 58" fill="none" stroke="#F6EFE2" stroke-width="3" stroke-linecap="round"/>
-      <path d="M58 40Q64 36 70 40" fill="none" stroke="#F6EFE2" stroke-width="2" stroke-linecap="round" opacity=".5"/>
+      <circle cx="64" cy="64" r="62" fill="var(--shor-tint)"/><use href="#ring"/>
+      <path d="M40 40Q22 38 18 22Q30 32 43 32" fill="var(--muzzle)" stroke="var(--sepia)" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M88 40Q106 38 110 22Q98 32 85 32" fill="var(--muzzle)" stroke="var(--sepia)" stroke-width="2.4" stroke-linejoin="round"/>
+      <ellipse cx="28" cy="51" rx="11" ry="6" transform="rotate(20 28 51)" fill="var(--shor)" stroke="var(--shor-ink)" stroke-width="1.6"/>
+      <ellipse cx="100" cy="51" rx="11" ry="6" transform="rotate(-20 100 51)" fill="var(--shor)" stroke="var(--shor-ink)" stroke-width="1.6"/>
+      <path d="M40 38Q64 28 88 38Q94 60 86 78Q80 90 64 90Q48 90 42 78Q34 60 40 38Z" fill="var(--shor)" stroke="var(--shor-ink)" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M56 38Q60 33 64 38Q68 33 72 38" stroke="var(--muzzle)" stroke-width="2" fill="none" stroke-linecap="round" opacity=".7"/>
+      <ellipse cx="64" cy="86" rx="22" ry="15" fill="var(--muzzle)" stroke="var(--sepia)" stroke-width="1.8"/>
+      <ellipse cx="56" cy="87" rx="3.2" ry="4.2" fill="var(--axis)"/><ellipse cx="72" cy="87" rx="3.2" ry="4.2" fill="var(--axis)"/>
+      <path d="M58 96Q64 99 70 96" stroke="var(--sepia)" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      <path d="M46 59Q52 63 58 59M70 59Q76 63 82 59" fill="none" stroke="var(--eyewhite)" stroke-width="3" stroke-linecap="round"/>
     </g>
-    <!-- Elephant, profile -->
     <g id="i-pil">
-      <circle cx="64" cy="64" r="62" fill="var(--pil-tint)"/>
-      <path d="M14 98H114" stroke="var(--sepia)" stroke-width="3" stroke-linecap="round"/>
-      <rect x="40" y="74" width="11" height="24" rx="4" fill="var(--pil)"/>
-      <rect x="55" y="74" width="11" height="24" rx="4" fill="var(--pil)"/>
-      <rect x="76" y="74" width="11" height="24" rx="4" fill="var(--pil)"/>
-      <rect x="91" y="74" width="11" height="24" rx="4" fill="var(--pil)"/>
-      <ellipse cx="72" cy="66" rx="34" ry="22" fill="var(--pil)"/>
-      <path d="M104 62Q112 66 110 74" fill="none" stroke="var(--pil)" stroke-width="3" stroke-linecap="round"/>
-      <circle cx="40" cy="54" r="19" fill="var(--pil)"/>
-      <path d="M26 58Q20 74 24 88Q26 94 32 92" fill="none" stroke="var(--pil)" stroke-width="9" stroke-linecap="round"/>
-      <path d="M44 40Q60 38 60 56Q60 70 48 70Q42 62 44 40Z" fill="#fff" opacity=".2"/>
-      <circle cx="34" cy="50" r="2.6" fill="#2B2219"/>
+      <circle cx="64" cy="64" r="62" fill="var(--pil-tint)"/><use href="#ring"/>
+      <path d="M16 98H112" stroke="var(--sepia)" stroke-width="2.5" stroke-linecap="round"/>
+      <g fill="var(--pil)" stroke="var(--pil-ink)" stroke-width="1.6">
+        <rect x="41" y="72" width="11" height="26" rx="4"/><rect x="56" y="72" width="11" height="26" rx="4"/>
+        <rect x="76" y="72" width="11" height="26" rx="4"/><rect x="91" y="72" width="11" height="26" rx="4"/>
+        <ellipse cx="72" cy="65" rx="34" ry="22"/>
+      </g>
+      <path d="M105 60Q113 66 110 76" fill="none" stroke="var(--pil-ink)" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M25 58Q19 74 23 88Q25 95 32 92" fill="none" stroke="var(--pil-ink)" stroke-width="11" stroke-linecap="round"/>
+      <path d="M25 58Q19 74 23 88Q25 95 32 92" fill="none" stroke="var(--pil)" stroke-width="7.5" stroke-linecap="round"/>
+      <circle cx="40" cy="54" r="19" fill="var(--pil)" stroke="var(--pil-ink)" stroke-width="1.6"/>
+      <path d="M45 40Q61 38 61 56Q61 71 48 71Q42 62 45 40Z" fill="var(--pil)" stroke="var(--pil-ink)" stroke-width="1.6"/>
+      <path d="M31 62Q26 66 30 70" stroke="var(--eyewhite)" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <circle cx="34" cy="50" r="2.6" fill="var(--eye)"/>
     </g>
   </defs>
 </svg>
 
-<!-- ===== Expansion dialog ===== -->
 <dialog id="dlg" aria-labelledby="dt" aria-describedby="db">
   <div class="dbar" id="dbar"></div>
   <div class="din">
     <div class="dtop">
-      <div><h2 id="dt"></h2><p id="ds"></p></div>
+      <svg id="dmed" viewBox="0 0 128 128" aria-hidden="true"><use href="#i-lev"/></svg>
+      <div class="dt"><h2 id="dt"></h2><p id="ds"></p></div>
       <button class="x" id="dx" type="button" aria-label="סגירה">×</button>
     </div>
     <p id="db"></p>
     <blockquote id="dq"></blockquote>
     <span id="dd" hidden>טיוטה · לאישור אריה טבעון</span>
+    <p class="rel-h">מושגים קשורים</p>
+    <div class="chips" id="drel"></div>
+    <div id="tour" hidden>
+      <button class="chip" type="button" id="tPrev">‹ הקודם</button>
+      <span id="tStep"></span>
+      <button class="chip primary" type="button" id="tNext">הבא ›</button>
+    </div>
     <div class="dfoot">
       <a id="dl" href="https://claude.ai/artifact/EgGUCzHCrVmuiyHC7q3tWU" target="_blank" rel="noopener"></a>
       <span id="dsrc"></span>
@@ -375,7 +436,6 @@ dialog::backdrop{background:rgba(43,34,25,.45)}
 <script>
 {
 const BOOK = "https://claude.ai/artifact/EgGUCzHCrVmuiyHC7q3tWU";
-/* tone = CSS variable family used for colour in both themes */
 const D = {
   "lev":{"tone":"lev","t":"לב","sub":"ל.ב · להרגיש ביחד, ולא רק להיות ביחד","color":"#C0533F","ink":"#A3412E","body":"האשכול שבונה את הקשר. הילד חווה את המבוגר כקרוב, קשוב ורוצה בטובתו. כאן נבנים האמון הבסיסי, בעיקר בשלוש השנים הראשונות, והמצפון: החשש לאכזב דמות קרובה מסמן מבפנים מה כן ומה לא. הלב לעולם לא שלם, ו'הורות טובה דיה' עדיפה על מושלמת. עיוותים: 'סופר-לב' מתירני, וגבול שמגיע עם התנצלות ('לב מלוכלך').","quote":"\"אין לב שלם כמו לב שבור\" (רבי נחמן)","chapter":"פרק 4: אשכול הלב","source":"הרצאה 2003 · ראיון 2003"},
   "yanshuf":{"tone":"yanshuf","t":"ינשוף","sub":"חוכמה · ידע · ערכים · מעוף","color":"#3B6EA0","ink":"#2B5784","body":"ארכיטיפ של חוכמה: רואה בחושך, זוכר ומשנה גובה ונקודת מבט. מתווך משמעות וידע: מה עושים, מתי, למה ועם מי. קשור לשנה השנייה, שלב החקירה והפרידה. עיוותים: 'סופר-ינשוף' שמסביר בלי סוף כשאין מי שמבצע, והטפת מוסר. כשהוא חסר, הכללים נראים לילד שרירותיים.","quote":"\"אם יש לך למה, תוכל לשאת כל איך\" (ניטשה)","chapter":"פרק 5: אשכול הינשוף","source":"הרצאה 2003 · ראיון 2003"},
@@ -395,49 +455,105 @@ const D = {
 };
 const fill = t => t==="habar" ? "var(--habar)" : `var(--${t})`;
 const inkV = t => t==="habar" ? "var(--habar)" : `var(--${t}-ink)`;
+const MED = {lev:1,yanshuf:1,pil:1,shor:1,atzmi:1};
 
-/* short card texts: drawn from the expansion texts above */
+/* how the concepts connect on the map */
+const REL = {
+  lev:["yachasim","intuition","otzma","metutelet","nadneda"],
+  yanshuf:["metziut","hashgacha","intuition"],
+  pil:["metziut","otzma","havnaya"],
+  shor:["yachasim","hashgacha","havnaya","habar"],
+  atzmi:["master","lev","yanshuf","pil","shor"],
+  habar:["shor","metutelet"],
+  hashgacha:["shor","yanshuf"], intuition:["yanshuf","lev"], otzma:["lev","pil"], havnaya:["pil","shor"],
+  master:["atzmi","yachasim","metziut"],
+  yachasim:["shor","lev","master"], metziut:["pil","yanshuf","master"],
+  metutelet:["lev","habar"], nadneda:["lev","shor","yanshuf"]
+};
+/* tour follows the book: overview, the four clusters, the shadow, dynamics, and the late fifth cluster */
+const TOUR = ["master","lev","yanshuf","pil","shor","habar","yachasim","metziut","hashgacha","intuition","otzma","havnaya","metutelet","nadneda","atzmi"];
+
 const CARDS = {
-  atzmi:{p:"האור שמעל המפה: אמונה, ייעוד, תקווה ומשמעות קיומית, שמזינים את ארבעת האשכולות ומחברים אותם לכיוון אחד."},
-  lev:{p:"האשכול שבונה את הקשר: הילד חווה את המבוגר כקרוב, קשוב ורוצה בטובתו. כאן נבנים האמון הבסיסי והמצפון."},
-  pil:{p:"אומר מה כן לעשות, ועושה: שגרה, הרגלי יום יום, ארגון עצמי ועקביות."},
-  yanshuf:{p:"רואה בחושך ומשנה נקודת מבט. מתווך משמעות וידע: מה עושים, מתי, למה ועם מי."},
-  shor:{p:"בונה מוגנות ומייצג את החוק ואת הקו האדום. השור הרצוי רגוע ו'שבע', ומציב גבול ב'תקיפות אדיבה'."}
+  atzmi:"האור שמעל המפה: אמונה, ייעוד, תקווה ומשמעות קיומית, שמזינים את ארבעת האשכולות ומחברים אותם לכיוון אחד.",
+  lev:"האשכול שבונה את הקשר: הילד חווה את המבוגר כקרוב, קשוב ורוצה בטובתו. כאן נבנים האמון הבסיסי והמצפון.",
+  pil:"אומר מה כן לעשות, ועושה: שגרה, הרגלי יום יום, ארגון עצמי ועקביות.",
+  yanshuf:"רואה בחושך ומשנה נקודת מבט. מתווך משמעות וידע: מה עושים, מתי, למה ועם מי.",
+  shor:"בונה מוגנות ומייצג את החוק ואת הקו האדום. השור הרצוי רגוע ו'שבע', ומציב גבול ב'תקיפות אדיבה'."
 };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const unq = q => q.replace(/^"([^"]*)"/, "$1");
 
 const card = k => {
-  const d = D[k], c = CARDS[k];
-  return `<article class="card"><div class="bar" style="background:${fill(d.tone)}"></div><div class="in">
-    <h3 style="color:${inkV(d.tone)}">${esc(d.t)}</h3><p class="ac">${esc(d.sub)}</p><p>${esc(c.p)}</p>
-    ${d.quote ? `<span class="q">${esc(d.quote)}</span>` : ""}${d.draft ? `<span class="draft">טיוטה · לאישור אריה טבעון</span>` : ""}
-    <button class="more" type="button" data-k="${k}" aria-label="הרחבה: ${esc(d.t)}">להרחבה ›</button></div></article>`;
+  const d = D[k];
+  return `<article class="card" style="--c:${fill(d.tone)}"><div class="bar" style="background:${fill(d.tone)}"></div><div class="in">
+    <div class="ch"><svg viewBox="0 0 128 128" aria-hidden="true"><use href="#i-${k}"/></svg><div><h3 style="color:${inkV(d.tone)}">${esc(d.t)}</h3><p class="ac">${esc(d.sub)}</p></div></div>
+    <p>${esc(CARDS[k])}</p>
+    ${d.quote ? `<span class="q">${esc(unq(d.quote))}</span>` : ""}${d.draft ? `<span class="draft">טיוטה · לאישור אריה טבעון</span>` : ""}
+    <div><button class="more" type="button" data-k="${k}" aria-label="הרחבה: ${esc(d.t)}">להרחבה ›</button></div></div></article>`;
 };
 const axesCard = `<article class="card"><div class="bar" style="background:var(--sepia)"></div><div class="in">
-  <h3 style="color:var(--sepia-ink)">שני הצירים</h3><p class="ac">יחסים · מציאות ומשמעות</p>
+  <div class="ch"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20" fill="var(--sepia-tint)" stroke="var(--sepia)"/><path d="M22 8V36M8 22H36" stroke="var(--axis)" stroke-width="2.5" stroke-linecap="round"/></svg>
+  <div><h3 style="color:var(--sepia-ink)">שני הצירים</h3><p class="ac">יחסים · מציאות ומשמעות</p></div></div>
   <p><b>ציר היחסים</b> (אופקי): בין נפרדות ומוגנות לבין קרבה ושייכות.</p>
   <p style="margin-top:6px"><b>ציר המציאות והמשמעות</b> (אנכי): בין חומר, ארץ ומעשה לבין רוח, שמיים וחזון.</p>
   <div class="row"><button class="more" type="button" data-k="yachasim" aria-label="הרחבה: ציר היחסים">ציר היחסים ›</button>
   <button class="more" type="button" data-k="metziut" aria-label="הרחבה: ציר המציאות והמשמעות">ציר המציאות ›</button></div></div></article>`;
+const chip = k => `<button class="mc" type="button" data-k="${k}"><i style="background:${fill(D[k].tone)}"></i>${esc(D[k].t)}</button>`;
 
 document.getElementById("colR").innerHTML = ["atzmi","lev","pil"].map(card).join("");
 document.getElementById("colL").innerHTML = ["yanshuf","shor"].map(card).join("") + axesCard;
 document.getElementById("colM").innerHTML = ["atzmi","yanshuf","lev","shor","pil"].map(card).join("") + axesCard;
-document.getElementById("chipsM").innerHTML = ["master","hashgacha","intuition","otzma","havnaya","habar","metutelet","nadneda"]
-  .map(k => `<button class="mc" type="button" data-k="${k}" aria-label="הרחבה: ${esc(D[k].t)}"><i style="background:${fill(D[k].tone)}"></i>${esc(D[k].t)}</button>`).join("");
+document.getElementById("chipsM").innerHTML = ["master","hashgacha","intuition","otzma","havnaya","habar","metutelet","nadneda"].map(chip).join("");
 
-/* ---- scale the 1800×1400 canvas ---- */
+/* ---- engraved details drawn by script ---- */
+const NS = "http://www.w3.org/2000/svg";
+let t = "";
+for (let a = 0; a < 360; a += 5) {
+  const r = a * Math.PI / 180, long = a % 15 === 0, r1 = 333, r2 = long ? 344 : 339;
+  t += `<line x1="${900 + r1*Math.cos(r)}" y1="${780 + r1*Math.sin(r)}" x2="${900 + r2*Math.cos(r)}" y2="${780 + r2*Math.sin(r)}" stroke-width="${long ? 1.4 : .8}" opacity="${long ? .75 : .5}"/>`;
+}
+document.getElementById("ticks").innerHTML = t;
+
+/* Vitruvian figure: each limb is a wide sepia stroke under a narrower plate-coloured one, giving a clean contour */
+const L = [
+  [870,648,604,648,17],[930,648,1196,648,17],
+  [870,646,710,514,15],[930,646,1090,514,15],
+  [886,796,884,1110,23],[914,796,916,1110,23],
+  [886,800,736,1056,21],[914,800,1064,1056,21]
+];
+const ends = [[602,648,9],[1198,648,9],[708,512,8.5],[1092,512,8.5],[1068,1060,9],[732,1060,9]];
+const ln = (l, w, c) => `<line x1="${l[0]}" y1="${l[1]}" x2="${l[2]}" y2="${l[3]}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+const dots = (r, c) => ends.map(e => `<circle cx="${e[0]}" cy="${e[1]}" r="${e[2]+r}" fill="${c}"/>`).join("");
+document.getElementById("vitruvian").innerHTML =
+  `<g opacity=".55">` +
+  L.map(l => ln(l, l[4] + 3.2, "var(--sepia)")).join("") + dots(1.6, "var(--sepia)") +
+    L.map(l => ln(l, l[4], "var(--plate)")).join("") + dots(0, "var(--plate)") +
+  `<path d="M856 634Q900 622 944 634L937 700Q929 752 926 802L874 802Q871 752 863 700Z" fill="var(--plate)" stroke="var(--sepia)" stroke-width="1.6" stroke-linejoin="round"/>` +
+  `<path d="M889 596V626M911 596V626" stroke="var(--sepia)" stroke-width="1.6"/><rect x="890" y="596" width="20" height="32" fill="var(--plate)"/>` +
+  `<ellipse cx="900" cy="560" rx="31" ry="37" fill="var(--plate)" stroke="var(--sepia)" stroke-width="1.6"/>` +
+  `<path d="M871 552Q872 522 900 520Q928 522 929 552M876 540Q884 528 896 532M904 532Q916 528 924 540" fill="none" stroke="var(--sepia)" stroke-width="1.2"/>` +
+  `<path d="M872 670Q886 682 898 672M902 672Q914 682 928 670M884 734Q900 742 916 734M876 790Q900 806 924 790" fill="none" stroke="var(--sepia)" stroke-width="1.1" opacity=".8"/>` +
+  `</g>`;
+
+/* entrance done: hand opacity back to the focus lens */
+document.querySelectorAll(".fade").forEach(el => el.addEventListener("animationend", () => el.classList.remove("fade"), {once:true}));
+
+/* ---- scale the 1800×1400 canvas to the screen ---- */
 const wrap = document.getElementById("wrap"), stage = document.getElementById("stage");
 const fit = () => {
-  const s = Math.min(1, wrap.clientWidth / 1800);
   const narrow = window.innerWidth < 900;
-  stage.style.transform = `scale(${s})`;
-  /* on narrow screens the cards and bottom row move below, so crop the empty edges */
-  wrap.style.height = (narrow ? 1290 : 1400) * s + "px";
+  if (narrow) { /* phones: crop to the plate itself, x 390–1430, y 150–1270 */
+    const s = wrap.clientWidth / 1040;
+    stage.style.transform = `scale(${s}) translate(370px,-150px)`;
+    wrap.style.height = 1120 * s + "px";
+  } else {
+    const s = Math.min(1, wrap.clientWidth / 1800);
+    stage.style.transform = `scale(${s})`;
+    wrap.style.height = 1400 * s + "px";
+  }
 };
 const ro = new ResizeObserver(fit); ro.observe(wrap); fit();
 
-/* ---- Vitruvian toggle ---- */
 const vit = document.getElementById("vitruvian"), vitBtn = document.getElementById("vitBtn");
 vitBtn.addEventListener("click", () => {
   const on = vitBtn.getAttribute("aria-pressed") !== "true";
@@ -445,29 +561,80 @@ vitBtn.addEventListener("click", () => {
   vit.style.display = on ? "" : "none";
 });
 
+/* ---- focus lens: point at a concept, see what it touches ---- */
+const AXIS = {lev:"yachasim",shor:"yachasim",yanshuf:"metziut",pil:"metziut"};
+const EDGES = {lev:["intuition","otzma"],yanshuf:["hashgacha","intuition"],pil:["otzma","havnaya"],shor:["hashgacha","havnaya"]};
+const lit = [];
+const light = (id, color) => { const el = document.getElementById(id); if (!el) return;
+  lit.push([el, el.getAttribute("stroke"), el.getAttribute("stroke-width"), el.getAttribute("opacity")]);
+  el.setAttribute("stroke", color); el.setAttribute("stroke-width", id.startsWith("a-") ? 5 : 3); el.setAttribute("opacity", 1); };
+const lens = k => {
+  unlens(); if (window.innerWidth < 900) return;
+  const set = new Set([k, ...(REL[k] || [])]);
+  document.querySelectorAll("#stage .mapel").forEach(el => el.classList.toggle("rel", set.has(el.dataset.k)));
+  document.querySelectorAll(`#stage .mapel[data-k="${k}"]`).forEach(el => el.classList.add("on"));
+  stage.classList.add("focus");
+  const c = fill(D[k].tone);
+  if (AXIS[k]) light("a-" + AXIS[k], c);
+  if (k === "yachasim" || k === "metziut") light("a-" + k, c);
+  if (k === "master") { light("a-yachasim", c); light("a-metziut", c); }
+  (EDGES[k] || []).forEach(e => light("e-" + e, c));
+  if (["hashgacha","intuition","otzma","havnaya"].includes(k)) light("e-" + k, c);
+  if (k === "shor" || k === "habar" || k === "metutelet") light("e-habar", "var(--habar)");
+};
+const unlens = () => {
+  stage.classList.remove("focus");
+  document.querySelectorAll("#stage .mapel.on").forEach(el => el.classList.remove("on"));
+  while (lit.length) { const [el, s, w, o] = lit.pop(); el.setAttribute("stroke", s); el.setAttribute("stroke-width", w); o === null ? el.removeAttribute("opacity") : el.setAttribute("opacity", o); }
+};
+document.querySelectorAll("#stage .mapel").forEach(el => {
+  el.addEventListener("pointerenter", () => lens(el.dataset.k));
+  el.addEventListener("pointerleave", unlens);
+  el.addEventListener("focus", () => lens(el.dataset.k));
+  el.addEventListener("blur", unlens);
+});
+
 /* ---- dialog ---- */
-const dlg = document.getElementById("dlg"); let opener = null;
+const dlg = document.getElementById("dlg"); let opener = null, step = -1;
 const $ = id => document.getElementById(id);
-const open = (k, btn) => {
+const show = k => {
   const d = D[k]; if (!d) return;
-  opener = btn;
+  dlg.style.setProperty("--c", fill(d.tone));
   $("dbar").style.background = fill(d.tone);
+  const med = $("dmed");
+  if (MED[k]) { med.classList.remove("dot"); med.style.background = ""; med.innerHTML = `<use href="#i-${k}"/>`; }
+  else { med.classList.add("dot"); med.innerHTML = ""; med.style.background = fill(d.tone); }
   $("dt").textContent = d.t; $("dt").style.color = inkV(d.tone);
   $("ds").textContent = d.sub;
   $("db").textContent = d.body;
-  $("dq").textContent = d.quote; $("dq").hidden = !d.quote;
+  $("dq").textContent = d.quote ? unq(d.quote) : ""; $("dq").hidden = !d.quote;
   $("dd").hidden = !d.draft;
+  $("drel").innerHTML = (REL[k] || []).map(chip).join("");
   $("dl").textContent = "להרחבה בספר: " + d.chapter + " ›"; $("dl").href = BOOK;
   $("dsrc").textContent = "מקור: " + d.source;
-  dlg.showModal();
-  $("dx").focus();
+  $("tour").hidden = step < 0;
+  if (step >= 0) {
+    $("tStep").textContent = `${step + 1} מתוך ${TOUR.length}`;
+    $("tPrev").disabled = step === 0;
+    $("tNext").textContent = step === TOUR.length - 1 ? "סיום הסיור" : "הבא ›";
+  }
+  dlg.querySelector(".din").scrollTop = 0; dlg.scrollTop = 0;
+};
+const open = (k, btn) => {
+  if (!dlg.open) { opener = btn; unlens(); dlg.showModal(); }
+  show(k); $("dx").focus();
 };
 document.addEventListener("click", e => {
-  const b = e.target.closest("[data-k]"); if (b) open(b.dataset.k, b);
+  const tb = e.target.closest("[data-tour]");
+  if (tb) { step = 0; open(TOUR[0], tb); return; }
+  const b = e.target.closest("[data-k]");
+  if (b) { if (b.closest("#drel")) step = -1; open(b.dataset.k, b); }
 });
+$("tNext").addEventListener("click", () => { if (step >= TOUR.length - 1) { dlg.close(); return; } step++; show(TOUR[step]); $("tNext").focus(); });
+$("tPrev").addEventListener("click", () => { if (step > 0) { step--; show(TOUR[step]); $("tPrev").focus(); } });
 $("dx").addEventListener("click", () => dlg.close());
 dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
-dlg.addEventListener("close", () => { if (opener) opener.focus(); });
+dlg.addEventListener("close", () => { step = -1; if (opener && opener.isConnected) opener.focus(); });
 }
 </script>
 </body>
