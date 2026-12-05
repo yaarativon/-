@@ -122,9 +122,9 @@ material("olive", "#6c7a5c", "#a6b096", .75, pat="voronoi", scale=22, bump=.9)
 material("cyp", "#23361e", "#3f5a32", .8, pat="voronoi", scale=25, bump=.9)
 material("citrus", "#2f4a1c", "#567a30", .45, pat="voronoi", scale=20, bump=.8)
 material("orange", "#e07b1c", None, .4)
-material("lav", "#6a5a9a", "#9d8fc8", .9, pat="voronoi", scale=40, bump=1.0)
+material("lav", "#6f7c60", "#93a083", .9, pat="voronoi", scale=40, bump=1.0)
 material("rose", "#4e6440", "#7f9468", .9, pat="voronoi", scale=40, bump=1.0)      # rosemary/sage
-material("gaura", "#efeadf", "#d8d0c0", .9, pat="voronoi", scale=40, bump=1.0)
+material("gaura", "#6c8050", "#8ea06a", .9, pat="voronoi", scale=40, bump=1.0)
 material("terra", "#a65a38", "#c27a54", .85, scale=8, bump=.2)
 material("trunk", "#5a4634", "#8a7660", .9, scale=12, bump=.8)
 material("dark", "#2e2b28", None, .35)
@@ -134,6 +134,9 @@ material("soil", "#5c4a36", "#7a6449", 1.0, scale=20, bump=.6)
 material("sage", "#a3ae92", None, .95, sheen=.5)
 material("reed", "#bfa071", "#d8bf91", .9, pat="wood", scale=8, bump=0)
 material("mesh", "#bfb6a6", None, .9)
+material("far", "#3e5a26", "#6f8f42", .7, pat="voronoi", scale=18, bump=.9)
+material("far2", "#4f6c2e", "#86a052", .7, pat="voronoi", scale=18, bump=.9)
+material("grassfx", "#55702f", None, 1.0)
 
 # ------------------------------------------------------------------ geometry buckets
 class Bucket:
@@ -365,11 +368,19 @@ LAYER[0] = "site"
 import random
 random.seed(7)
 rnd = random.random
-def tree(x, z, r, h, m1="leaf", m2="leaf2", y0=-40):
-    cyl(x, z, r * .09, y0, y0 + h * .55, "trunk", 10, r2=r * .06)
+def branch(p0, p1, r0, r1, m="trunk"):
+    d = p1 - p0; L = d.length
+    bm = bmesh.new(); bmesh.ops.create_cone(bm, cap_ends=True, segments=8, radius1=r0, radius2=r1, depth=L)
+    mw = Matrix.Translation((p0 + p1) / 2) @ d.to_track_quat("Z", "Y").to_matrix().to_4x4()
+    from_bm(bm, m, mw, smooth=True)
+def tree(x, z, r, h, m1="leaf", m2="leaf2", y0=-40, n=9):
+    top = y0 + h * .55
+    cyl(x, z, r * .09, y0, top, "trunk", 10, r2=r * .06)
     rr = random.Random(x * 7 + z * 3).random
-    for i in range(7):
-        ball(x + (rr() - .5) * r, z + (rr() - .5) * r, r * (.45 + rr() * .25), y0 + h * .6 + rr() * h * .35, m1 if i % 2 else m2, disp=.45)
+    for i in range(n):
+        bx, bz, by = x + (rr() - .5) * r * 1.1, z + (rr() - .5) * r * 1.1, y0 + h * .58 + rr() * h * .38
+        branch(W(x, top - h * .05, z), W(x + (bx - x) * .8, by - r * .1, z + (bz - z) * .8), r * .045 / 100, r * .015 / 100)
+        ball(bx, bz, r * (.36 + rr() * .2), by, m1 if i % 2 else m2, disp=.5)
 def cone(x, z, r, h, m):
     bm = bmesh.new()
     bmesh.ops.create_cone(bm, cap_ends=True, segments=40, radius1=r / 100, radius2=.02, depth=h / 100)
@@ -422,10 +433,22 @@ LAYER[0] = "site"
 # soft background: low hills/neighbouring trees so the horizon is not empty
 for i in range(26):
     a = i / 26 * 2 * math.pi; R = 2300 + rnd() * 400
-    tree(617 + math.cos(a) * R, 533 + math.sin(a) * R, 260 + rnd() * 120, 700 + rnd() * 300)
+    tree(617 + math.cos(a) * R, 533 + math.sin(a) * R, 260 + rnd() * 120, 700 + rnd() * 300, "far", "far2", n=7)
+
+HARD = [(-5, -5, 1240, 1071), (0, 1041, 1440, 1434), (590, -430, 850, 0), (550, 1430, 790, 1720), (30, 1430, 430, 1710),
+        (410, 1430, 560, 1720), (780, 1430, 930, 1720), (920, 1440, 1250, 1605), (1280, 1450, 1530, 1740),
+        (1440, 950, 1550, 1055), (1380, -350, 1530, -145), (-50, 1430, 45, 1710), (1160, 1390, 1240, 1435)]
+gv, gf = [], []
+for gx in range(-900, 2500, 50):
+    for gz in range(-800, 2800, 50):
+        cx, cz = gx + 25, gz + 25
+        if any(a <= cx <= c and b <= cz <= d for (a, b, c, d) in HARD): continue
+        o = len(gv); gv += [W(gx, -40, gz + 50), W(gx + 50, -40, gz + 50), W(gx + 50, -40, gz), W(gx, -40, gz)]
+        gf.append((o, o + 1, o + 2, o + 3))
+add_geo("grassfx", gv, gf)
 
 # ------------------------------------------------------------------ objects (one per layer+material), box UVs in metres
-COLL = {}
+COLL = {}; OBJ = []
 for (layer, mname), bk in BK.items():
     if layer not in COLL:
         c = bpy.data.collections.new(layer); SC.collection.children.link(c); COLL[layer] = c
@@ -440,10 +463,121 @@ for (layer, mname), bk in BK.items():
             co = me.vertices[me.loops[li].vertex_index].co
             uvl.data[li].uv = (co.y, co.z) if ax == 0 else (co.x, co.z) if ax == 1 else (co.x, co.y)
     me.materials.append(MATS[mname])
-    ob = bpy.data.objects.new(me.name, me); COLL[layer].objects.link(ob)
+    ob = bpy.data.objects.new(me.name, me); COLL[layer].objects.link(ob); OBJ.append((mname, ob))
     if mname in ("wall", "concrete", "oak", "woak", "trav", "stone", "corten", "pave", "white"):
         bv = ob.modifiers.new("bevel", "BEVEL"); bv.width = .006; bv.segments = 2; bv.limit_method = "ANGLE"
         bv.harden_normals = False
+
+# ------------------------------------------------------------------ vegetation: real leaves, flowers and grass blades
+# Every foliage mass becomes an emitter; small leaf sprigs, flower spikes and grass clumps are instanced on it.
+def leafmat(name, c1, c2, rough=.5, transl=.3):
+    m = bpy.data.materials.new(name); nt = m.node_tree; nt.nodes.clear()
+    out = node(nt, "ShaderNodeOutputMaterial"); b = node(nt, "ShaderNodeBsdfPrincipled", Roughness=rough)
+    oi = node(nt, "ShaderNodeObjectInfo"); r = node(nt, "ShaderNodeValToRGB")
+    r.color_ramp.elements[0].color = hexc(c1); r.color_ramp.elements[1].color = hexc(c2)
+    nt.links.new(oi.outputs["Random"], r.inputs[0]); nt.links.new(r.outputs[0], b.inputs["Base Color"])
+    tr = node(nt, "ShaderNodeBsdfTranslucent"); nt.links.new(r.outputs[0], tr.inputs[0])
+    mx = node(nt, "ShaderNodeMixShader"); mx.inputs[0].default_value = transl
+    nt.links.new(b.outputs[0], mx.inputs[1]); nt.links.new(tr.outputs[0], mx.inputs[2]); nt.links.new(mx.outputs[0], out.inputs[0])
+    return m
+
+PROTO = bpy.data.collections.new("protos"); SC.collection.children.link(PROTO)
+def proto(name, parts, mats):
+    """parts: list of (verts, faces, mat_index); everything points along +X (the particle axis)."""
+    me = bpy.data.meshes.new(name); V, F, MI = [], [], []
+    for (vs, fs, mi) in parts:
+        o = len(V); V += vs; F += [tuple(i + o for i in f) for f in fs]; MI += [mi] * len(fs)
+    me.from_pydata(V, [], F); me.update()
+    for m in mats: me.materials.append(m)
+    me.polygons.foreach_set("material_index", MI); me.polygons.foreach_set("use_smooth", [True] * len(F))
+    ob = bpy.data.objects.new(name, me); PROTO.objects.link(ob); ob.location = (0, 0, -200)
+    return ob
+
+def leaf(L, Wd, at, yaw, pitch, curl=.25):
+    base = [(0, 0), (.25, .45), (.6, .5), (1, 0), (.6, -.5), (.25, -.45)]
+    vs = [Vector((u * L, w * Wd, curl * Wd * (abs(w) * 2) - curl * L * u * u * .3)) for (u, w) in base]
+    R = Matrix.Rotation(yaw, 3, "Z") @ Matrix.Rotation(pitch, 3, "X")
+    return [tuple(at + R @ v) for v in vs], [(0, 1, 2, 3, 4, 5)]
+
+def sprig(name, mat, L, Wd, n, length, spread=.9, seed=1):
+    rr = random.Random(seed).random; parts = []
+    parts.append(([(0, -.002, 0), (length, -.001, 0), (length, .001, 0), (0, .002, 0)], [(0, 1, 2, 3)], 1))
+    for i in range(n):
+        t = .15 + .85 * i / max(1, n - 1); side = 1 if i % 2 else -1
+        vs, fs = leaf(L * (.7 + .3 * rr()), Wd, Vector((t * length, 0, 0)), side * spread * (.6 + .4 * rr()), rr() * 3.14)
+        parts.append((vs, fs, 0))
+    return proto(name, parts, [mat, MATS["trunk"]])
+
+def spikes(name, stem_mat, flower_mat, n, h, fr, fh, seed=1, wiry=False):
+    rr = random.Random(seed).random; parts = []
+    for i in range(n):
+        a, lean = rr() * 6.28, .15 + rr() * .25
+        tip = Vector((h * (.75 + .25 * rr()), math.cos(a) * lean * h, math.sin(a) * lean * h))
+        side = Vector((0, -math.sin(a), math.cos(a))) * .0025
+        parts.append(([tuple(-side), tuple(tip * .98 - side * .3), tuple(tip * .98 + side * .3), tuple(side)], [(0, 1, 2, 3)], 0))
+        bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=1, radius=1)
+        for k in range(1 if not wiry else 5):
+            c = tip * (1 - k * .12) + Vector((0, (rr() - .5) * .04, (rr() - .5) * .04)) * k
+            sx = fh / 2 if not wiry else fr
+            parts.append(([tuple(c + Vector((v.co.x * sx, v.co.y * fr, v.co.z * fr))) for v in bm.verts],
+                          [tuple(v.index for v in f.verts) for f in bm.faces], 1))
+        bm.free()
+    return proto(name, parts, [stem_mat, flower_mat])
+
+def grass_clump(name, mat, n, h, seed=1):
+    rr = random.Random(seed).random; parts = []
+    for i in range(n):
+        a = rr() * 6.28; r0 = rr() * .02; hh = h * (.55 + .6 * rr()); lean = (rr() - .3) * .5 * hh
+        bx, bz = math.cos(a) * r0, math.sin(a) * r0
+        w = .003 + rr() * .002; px, pz = -math.sin(a) * w, math.cos(a) * w
+        vs = [(0, bx - px, bz - pz), (hh * .5, bx + math.cos(a) * lean * .3 - px * .7, bz + math.sin(a) * lean * .3 - pz * .7),
+              (hh, bx + math.cos(a) * lean, bz + math.sin(a) * lean),
+              (hh * .5, bx + math.cos(a) * lean * .3 + px * .7, bz + math.sin(a) * lean * .3 + pz * .7), (0, bx + px, bz + pz)]
+        parts.append((vs, [(0, 1, 2, 3, 4)], 0))
+    return proto(name, parts, [mat])
+
+L_leaf = leafmat("L_leaf", "#2f4a1c", "#6d8f3a", .45)
+L_olive = leafmat("L_olive", "#6f7d5c", "#b8c0a8", .65, .2)
+L_cyp = leafmat("L_cyp", "#1e3018", "#3d5a2c", .7, .15)
+L_cit = leafmat("L_citrus", "#1f3a12", "#43682a", .3, .2)
+L_rose = leafmat("L_rosemary", "#4a5e3e", "#7d9268", .7, .2)
+L_grass = leafmat("L_grass", "#4c6a24", "#a2ad5c", .6, .35)
+F_lav = leafmat("F_lav", "#5c4a96", "#9a86cc", .8, .2)
+F_gaura = leafmat("F_gaura", "#f4f0e8", "#e8c8d0", .7, .3)
+S_stem = leafmat("S_stem", "#6d7d55", "#8f9c74", .8, .1)
+
+P = {
+    "leaf":   (sprig("p_leaf", L_leaf, .055, .03, 7, .16, seed=1), 900, 1.0),
+    "leaf2":  (sprig("p_leaf2", L_leaf, .06, .032, 7, .17, seed=2), 900, 1.0),
+    "far":    (sprig("p_far", L_leaf, .14, .08, 6, .35, seed=3), 120, 1.0),
+    "far2":   (sprig("p_far2", L_leaf, .14, .08, 6, .35, seed=4), 120, 1.0),
+    "olive":  (sprig("p_olive", L_olive, .065, .012, 11, .2, spread=1.1, seed=5), 1400, 1.0),
+    "citrus": (sprig("p_citrus", L_cit, .08, .04, 6, .18, seed=6), 900, 1.0),
+    "cyp":    (sprig("p_cyp", L_cyp, .03, .012, 14, .12, spread=1.3, seed=7), 2800, 1.0),
+    "rose":   (sprig("p_rose", L_rose, .025, .004, 16, .14, spread=1.2, seed=8), 2500, 1.0),
+    "lav":    (spikes("p_lav", S_stem, F_lav, 9, .32, .009, .07, seed=9), 260, 1.0),
+    "gaura":  (spikes("p_gaura", S_stem, F_gaura, 7, .45, .008, .02, seed=10, wiry=True), 160, 1.0),
+    "grassfx": (grass_clump("p_grass", L_grass, 9, .11, seed=11), 260, 1.0),
+}
+UPRIGHT = {"lav", "gaura", "grassfx"}
+for (mname, ob) in OBJ:
+    if mname not in P: continue
+    pr, dens, size = P[mname]
+    area = sum(p.area for p in ob.data.polygons)
+    cnt = int(min(1_500_000, area * dens))
+    ps = bpy.data.particles.new(f"ps_{ob.name}")
+    ps.type = "HAIR"; ps.count = cnt; ps.hair_length = 1.0; ps.emit_from = "FACE"; ps.use_even_distribution = True
+    ps.distribution = "RAND"; ps.render_type = "OBJECT"; ps.instance_object = pr
+    ps.particle_size = size; ps.size_random = .45; ps.use_advanced_hair = True; ps.use_rotations = True
+    if mname in UPRIGHT:
+        ps.rotation_mode = "GLOB_Z"; ps.rotation_factor_random = .08; ps.phase_factor_random = 2.0
+    else:
+        ps.rotation_mode = "NOR"; ps.rotation_factor_random = .55; ps.phase_factor_random = 2.0
+    mod = ob.modifiers.new("veg", "PARTICLE_SYSTEM"); ob.particle_systems[-1].settings = ps
+    ps.display_percentage = 2
+    ob.show_instancer_for_render = mname not in ("grassfx",)
+    ob.show_instancer_for_viewport = True
+    print("veg", ob.name, cnt, flush=True)
 
 # ------------------------------------------------------------------ light & world
 # North is (+X, +Y).  Afternoon sun from the south-west, ~35 deg high.
@@ -510,6 +644,8 @@ CAMS = {
     "garden_high": dict(eye=W(1700, 620, 2300), look=W(560, 150, 700), lens=30, shift=0, level=False),
     # inside the living room, toward the kitchen
     "living": dict(eye=W(300, 145, 985), look=W(1100, 145, 650), lens=20, shift=.05),
+    # close-up on planting (for checking the vegetation)
+    "detail": dict(eye=W(1100, 110, 1900), look=W(700, 110, 1550), lens=30, shift=.1),
     # from the street side, at the entry
     "entry": dict(eye=W(300, 125, -900), look=W(700, 125, 0), lens=24, shift=.2),
 }
