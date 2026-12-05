@@ -505,7 +505,7 @@ def camera(name, eye, look, lens=24, shift=0.0, level=True):
     return o
 CAMS = {
     # standing on the lawn, eye height, looking back at the terrace and vitrines
-    "garden_eye": dict(eye=W(700, 135, 1660), look=W(560, 135, 900), lens=20, shift=.17),
+    "garden_eye": dict(eye=W(1650, 135, 2050), look=W(640, 135, 760), lens=22, shift=.15),
     # higher three-quarter view, as from a neighbour's balcony
     "garden_high": dict(eye=W(1700, 620, 2300), look=W(560, 150, 700), lens=30, shift=0, level=False),
     # inside the living room, toward the kitchen
