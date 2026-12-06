@@ -77,7 +77,7 @@ body{background:linear-gradient(var(--sky1),var(--sky2));color:var(--ink);font:1
 <style>
 .opt{position:fixed;top:max(14px,env(safe-area-inset-top));left:14px;width:350px;max-height:calc(100dvh - 120px);display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:16px;backdrop-filter:blur(10px);box-shadow:0 10px 30px rgba(40,30,20,.12);z-index:5}
 .opt .tabs{display:flex;gap:4px;padding:8px;border-bottom:1px solid var(--line)}
-.opt .tabs button{flex:1;font:600 15px Assistant,Arial,sans-serif;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:10px;min-height:44px;cursor:pointer;line-height:1.1;padding:4px}
+.opt .tabs button{flex:1;font:600 14px Assistant,Arial,sans-serif;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:10px;min-height:44px;cursor:pointer;line-height:1.1;padding:4px}
 .opt .tabs button small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
 .opt .tabs button[aria-selected=true]{background:var(--acc);border-color:var(--acc);color:#fff}.opt .tabs button[aria-selected=true] small{color:#f3e3d8}
 .opt .body{overflow:auto;padding:10px 12px 12px}
@@ -527,7 +527,10 @@ const OPTS=[
  {id:'tn',name:'טוסקני־נורדי',sub:'גרסה 3',wall:'#ffffff',frame:'#2e2721',oak:'#ecd5b4',tile:'#efd8cc',has:[...BASE,'cypress','lawn','timber'],
   desc:'קרקע טוסקנית באבן וטיח. בקומה העליונה חיפוי עץ אנכי, טיח כמעט לבן ומסגרות ברונזה כהות.',img:[['v03_tuscan_nordic_garden_eye','מהגינה, בגובה העיניים'],['v03_tuscan_nordic_garden_high','מבט גבוה על המרפסת']]},
  {id:'jo',name:'יפנדי־אורגני',sub:'גרסה 4',wall:'#f3e6d2',frame:'#2e2721',oak:'#d4ab84',tile:'#f2dccf',has:[...BASE,'agave','amph'],
-  desc:'טיח סיד מנומר, ברונזה כהה ואלון. בפנים ריהוט רך ומעוגל: ספה מפשתן, כורסאות בוקלה, שולחן טרוורטין. גינה ים־תיכונית יבשה, בלי ברושים.',img:[['v04_japandi_organic_garden_eye','מהגינה, בגובה העיניים'],['v04_japandi_organic_garden_high','מבט גבוה על המרפסת'],['v04_japandi_organic_living_jo','הסלון, מהמטבח'],['v05_full_house_entry','חזית הכניסה'],['v05_full_house_aerial_n','מבט אווירי מצפון'],['v05_full_house_aerial_s','מבט אווירי מדרום'],['v05_full_house_east','הצד המזרחי'],['v05_full_house_living','המטבח והסלון'],['v05_full_house_bedroom','חדר השינה'],['v05_full_house_kids','חדר ילדים, קומה א׳'],['v05_full_house_balcony','המרפסת העליונה']]}
+  desc:'טיח סיד מנומר, ברונזה כהה ואלון. בפנים ריהוט רך ומעוגל: ספה מפשתן, כורסאות בוקלה, שולחן טרוורטין. גינה ים־תיכונית יבשה, בלי ברושים.',img:[['v04_japandi_organic_garden_eye','מהגינה, בגובה העיניים'],['v04_japandi_organic_garden_high','מבט גבוה על המרפסת'],['v04_japandi_organic_living_jo','הסלון, מהמטבח'],['v05_full_house_entry','חזית הכניסה'],['v05_full_house_aerial_n','מבט אווירי מצפון'],['v05_full_house_aerial_s','מבט אווירי מדרום'],['v05_full_house_east','הצד המזרחי'],['v05_full_house_living','המטבח והסלון'],['v05_full_house_bedroom','חדר השינה'],['v05_full_house_kids','חדר ילדים, קומה א׳'],['v05_full_house_balcony','המרפסת העליונה']]},
+ {id:'ref',name:'לפי ההשראה',sub:'גרסה 6',wall:'#f0dcbc',frame:'#2e2721',oak:'#d4ab84',tile:'#ffffff',has:BASE.filter(k=>k!=='roof'&&k!=='stone').concat(['agave','amph']),
+  desc:'בהשראת התמונות ששלחת: גג שטוח דק ולבן, טיח חול חמים עם מרקם, פרגולות אלומיניום לבנות, מעקה מוטות דק, דלת אלון אנכית, עצים אדומים, ערבה בוכייה ויסמין. אור שקיעה זהוב.',
+  img:[['v06_reference_ref_front','חזית הכניסה'],['v06_reference_ref_garden','חזית הגינה'],['v06_reference_ref_east','הצד המזרחי']]}
 ];
 let marks={},notes={},optId='jo';
 try{marks=JSON.parse(localStorage.getItem('buchman-marks')||'{}');notes=JSON.parse(localStorage.getItem('buchman-notes')||'{}');optId=localStorage.getItem('buchman-opt')||'jo';}catch(e){}
