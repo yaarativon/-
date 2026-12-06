@@ -15,7 +15,7 @@ ap.add_argument("--views", default="garden_eye")
 ap.add_argument("--res", type=int, default=1600)
 ap.add_argument("--samples", type=int, default=128)
 ap.add_argument("--tag", default="v01")
-ap.add_argument("--style", default="tuscan_japandi", choices=["tuscan_japandi", "tuscan_nordic", "japandi_organic"])
+ap.add_argument("--style", default="tuscan_japandi", choices=["tuscan_japandi", "tuscan_nordic", "japandi_organic", "reference"])
 ap.add_argument("--no-render", action="store_true")
 A = ap.parse_args(sys.argv[1:] if "--" not in sys.argv else sys.argv[sys.argv.index("--") + 1:])
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -154,14 +154,23 @@ _o = node(nt, "ShaderNodeOutputMaterial"); _b = node(nt, "ShaderNodeBsdfPrincipl
 _b.inputs["Base Color"].default_value = hexc("#f3ede2"); _b.inputs["Emission Color"].default_value = (1, .72, .42, 1)
 _b.inputs["Emission Strength"].default_value = 2.5; nt.links.new(_b.outputs[0], _o.inputs[0]); MATS["paper"] = m
 
-if A.style == "japandi_organic":
+if A.style in ("japandi_organic", "reference"):
     for k in ("wall", "frame", "oak", "woak", "dark"): MATS.pop(k)
     material("wall", "#e2d7c5", "#ece4d6", .95, scale=1.2, bump=.35)                 # mottled limewash
     material("frame", "#2b241e", "#3d342b", .4, scale=6, bump=.05, metal=.6)        # dark bronze
     material("oak", "#b48c64", "#c7a37b", .6, pat="wood", scale=2.4, bump=0)
     material("woak", "#d6c2a4", "#e2d2b8", .55, pat="wood", scale=2.4, bump=0)
     material("dark", "#2a2622", None, .5)
-JO = A.style == "japandi_organic"
+JO = A.style in ("japandi_organic", "reference")
+REF = A.style == "reference"
+if REF:   # after the client's reference images: warm sand stucco, white slabs, white aluminium, red-leaf trees
+    MATS.pop("wall")
+    material("wall", "#dcc4a0", "#ead8bb", .95, scale=2.5, bump=.6)                   # warm textured stucco
+    material("whitepl", "#f1ece3", "#f8f5ef", .9, scale=3, bump=.15)                  # thin white roof slabs
+    material("metalw", "#f2f0ec", None, .35, metal=.4)                                # white powder-coated aluminium
+    material("red", "#7a1c14", "#b8352a", .7, pat="voronoi", scale=18, bump=.9)
+    material("willow", "#7f8f3a", "#a4b05a", .7, pat="voronoi", scale=18, bump=.9)
+    material("jasmine", "#4c6a30", "#6d8a45", .8, pat="voronoi", scale=18, bump=.9)
 
 if A.style == "tuscan_nordic":
     # Tuscan base (stone, terracotta, olive & cypress) + Nordic upper volume: pale vertical timber,
@@ -318,7 +327,12 @@ box(25, 820, 200, 1041, 0, 4, "trav"); box(25, 818, 150, 822, 4, 210, "glass")
 for i in range(10): box(535, 300 - (i + 1) * 24, 612, 300 - i * 24, 0, (i + 1) * 17.5, "oak")
 box(452, 25, 612, 60, 0, 175, "oak")
 for i in range(10): box(452, 60 + i * 24, 530, 60 + (i + 1) * 24, 0, 175 + (i + 1) * 17.5, "oak")
-box(667, 28, 720, 30, 0, 215, "corten"); box(720, 28, 773, 30, 0, 215, "corten")
+if REF:   # vertical oak-plank pivot door, long bronze pull, warm wall lights
+    for x in range(667, 773, 9): box(x, 26, x + 8.4, 30, 0, 225, "oak")
+    box(755, 22, 758, 26, 70, 160, "frame")
+    for x in (645, 795): box(x - 4, -8, x + 4, 0, 150, 168, "paper")
+else:
+    box(667, 28, 720, 30, 0, 215, "corten"); box(720, 28, 773, 30, 0, 215, "corten")
 box(850, 30, 1000, 90, 0, 240, "woak")
 cyl(1153, 246, 38, 0, 42, "fab2"); box(1120, 270, 1186, 285, 42, 80, "fab2")
 box(1150, 380, 1200, 430, 0, 42, "white"); box(1030, 370, 1080, 400, 70, 85, "trav")
@@ -397,7 +411,11 @@ box(452, 452, 615, 456, FL, FL + 100, "glass"); box(450, 300, 454, 454, FL, FL +
 box(627, 0, 1235, 12, FL, FL + 100, "wall"); box(1222, 0, 1235, 171, FL, FL + 100, "wall")
 box(640, 14, 1215, 48, FL, FL + 55, "concrete")
 for x in range(670, 1210, 60): ball(x, 31, 26, FL + 70, "leaf" if x % 120 else "leaf2")
-box(0, 1052, 1235, 1066, FL, FL + 105, "glass"); box(0, 1050, 1235, 1066, FL + 100, FL + 105, "frame")
+if REF:
+    for x in range(14, 1225, 11): box(x, 1058, x + 1.6, 1060, FL, FL + 100, "metalw")
+    box(0, 1055, 1235, 1063, FL + 100, FL + 104, "metalw"); box(0, 1056, 1235, 1062, FL + 4, FL + 7, "metalw")
+else:
+    box(0, 1052, 1235, 1066, FL, FL + 105, "glass"); box(0, 1050, 1235, 1066, FL + 100, FL + 105, "frame")
 box(0, 778, 12, 1066, FL, FL + 105, "wall"); box(1223, 778, 1235, 1066, FL, FL + 105, "wall")
 box(394, 790, 402, 1040, FL, FL + 200, "woak")
 box(15, 886, 192, 1046, FL, FL + 120, "concrete")
@@ -425,34 +443,46 @@ box(215, 580, 275, 700, FL, FL + 180, "white"); box(280, 690, 392, 750, FL, FL +
 box(0, 137, 1235, 778, FL + FH, FL + FH + 12, "wall")
 
 LAYER[0] = "pergola"
-for x in (412, 820, 1223): box(x - 7, 1048, x + 7, 1062, FL, FL + 245, "oak")
-box(405, 1046, 1230, 1064, FL + 245, FL + 262, "oak")
-box(405, 778, 1230, 790, FL + 245, FL + 262, "oak")
-for x in range(420, 1226, 50): box(x - 4, 782, x + 4, 1066, FL + 262, FL + 274, "woak")
+if REF:   # white aluminium louvre pergola over the whole upper terrace
+    for x in (6, 412, 820, 1229): box(x - 5, 1052, x + 5, 1062, FL, FL + 255, "metalw")
+    box(-20, 1050, 1255, 1066, FL + 255, FL + 272, "metalw"); box(-20, 778, 1255, 790, FL + 255, FL + 272, "metalw")
+    for z in range(796, 1050, 16): box(-20, z, 1255, z + 3, FL + 256, FL + 271, "metalw")
+else:
+    for x in (412, 820, 1223): box(x - 7, 1048, x + 7, 1062, FL, FL + 245, "oak")
+    box(405, 1046, 1230, 1064, FL + 245, FL + 262, "oak")
+    box(405, 778, 1230, 790, FL + 245, FL + 262, "oak")
+    for x in range(420, 1226, 50): box(x - 4, 782, x + 4, 1066, FL + 262, FL + 274, "woak")
 
-# ================= pitched tiled roof (proposal)
+# ================= roof (proposal)
 LAYER[0] = "roof"
 EV = FL + FH; Z0, Z1, OV = 137, 778, 45
-run = (Z1 - Z0) / 2 + OV; ang = math.atan(.62); rise = math.tan(ang) * run; ZM = (Z0 + Z1) / 2
-TH = 14
-for sgn in (-1, 1):
-    ze, zr = ZM + sgn * run, ZM
-    ye, yr = EV + 8, EV + 8 + rise
-    pts = []
-    for (y_off) in (0, TH):
-        pts += [W(-50, ye + y_off, ze), W(1285, ye + y_off, ze), W(1285, yr + y_off, zr), W(-50, yr + y_off, zr)]
-    add_geo("tile", pts, CUBE_F)
-    box(-50, ze - 6, 1285, ze + 6, EV - 14, EV + 10, "woak")       # oak fascia
-box(-50, ZM - 12, 1285, ZM + 12, EV + rise + 14, EV + rise + 30, "tile")  # ridge
-gh = math.tan(ang) * (Z1 - Z0) / 2
-for xw in (0, 1210):
-    lip = math.tan(ang) * OV + 2
-    prof = [(Z0, 0), (Z1, 0), (Z1, lip), (ZM, gh + lip), (Z0, lip)]
-    v = [W(xw, EV + y, z) for (z, y) in prof] + [W(xw + 25, EV + y, z) for (z, y) in prof]
-    n = len(prof)
-    faces = [tuple(range(n))[::-1], tuple(range(n, 2 * n))] + [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)]
-    add_geo("boards" if A.style == "tuscan_nordic" else "wall", v, faces)
-box(440, 0, 627, 137, EV, EV + 20, "concrete")
+if REF:   # thin flat white slab with a deep overhang, like the reference images
+    box(-60, 80, 1295, 840, EV + 12, EV + 34, "whitepl")
+    box(400, -30, 680, 137, EV + 12, EV + 30, "whitepl")
+    box(-40, 1066, 1275, 1115, HF, FL, "whitepl")                                       # slab edge over the living room
+    box(600, -95, 840, 0, 236, 252, "whitepl")                                         # entry canopy
+else:
+    EV = FL + FH; Z0, Z1, OV = 137, 778, 45
+    run = (Z1 - Z0) / 2 + OV; ang = math.atan(.62); rise = math.tan(ang) * run; ZM = (Z0 + Z1) / 2
+    TH = 14
+    for sgn in (-1, 1):
+        ze, zr = ZM + sgn * run, ZM
+        ye, yr = EV + 8, EV + 8 + rise
+        pts = []
+        for (y_off) in (0, TH):
+            pts += [W(-50, ye + y_off, ze), W(1285, ye + y_off, ze), W(1285, yr + y_off, zr), W(-50, yr + y_off, zr)]
+        add_geo("tile", pts, CUBE_F)
+        box(-50, ze - 6, 1285, ze + 6, EV - 14, EV + 10, "woak")       # oak fascia
+    box(-50, ZM - 12, 1285, ZM + 12, EV + rise + 14, EV + rise + 30, "tile")  # ridge
+    gh = math.tan(ang) * (Z1 - Z0) / 2
+    for xw in (0, 1210):
+        lip = math.tan(ang) * OV + 2
+        prof = [(Z0, 0), (Z1, 0), (Z1, lip), (ZM, gh + lip), (Z0, lip)]
+        v = [W(xw, EV + y, z) for (z, y) in prof] + [W(xw + 25, EV + y, z) for (z, y) in prof]
+        n = len(prof)
+        faces = [tuple(range(n))[::-1], tuple(range(n, 2 * n))] + [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)]
+        add_geo("boards" if A.style == "tuscan_nordic" else "wall", v, faces)
+    box(440, 0, 627, 137, EV, EV + 20, "concrete")
 
 # ================= SITE
 LAYER[0] = "site"
@@ -484,11 +514,17 @@ bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < -1e-4], context="VERT
 from_bm(bm, "terra", Matrix.Translation(W(1372, 92, 1110)))                   # taboon
 
 LAYER[0] = "pergola"
-for x in (100, 433, 767, 1100):
-    for z in (1080, 1410): box(x - 7, z - 7, x + 7, z + 7, 0, 270, "oak")
-for z in (1080, 1410): box(93, z - 9, 1107, z + 9, 270, 290, "oak")
-for x in range(110, 1101, 55): box(x - 4, 1070, x + 4, 1420, 290, 302, "woak")
-for x in range(95, 1105, 3): box(x, 1070, x + 2.2, 1420, 302, 304, "reed")  # woven reed shading
+if REF:   # slim white aluminium louvre pergola over the terrace
+    for x in (60, 1180):
+        for z in (1120, 1420): box(x - 5, z - 5, x + 5, z + 5, -2, HF - 10, "metalw")
+    box(40, 1115, 1200, 1128, HF - 24, HF - 10, "metalw"); box(40, 1410, 1200, 1425, HF - 24, HF - 10, "metalw")
+    for z in range(1128, 1412, 16): box(40, z, 1200, z + 3, HF - 23, HF - 11, "metalw")
+else:
+    for x in (100, 433, 767, 1100):
+        for z in (1080, 1410): box(x - 7, z - 7, x + 7, z + 7, 0, 270, "oak")
+    for z in (1080, 1410): box(93, z - 9, 1107, z + 9, 270, 290, "oak")
+    for x in range(110, 1101, 55): box(x - 4, 1070, x + 4, 1420, 290, 302, "woak")
+    for x in range(95, 1105, 3): box(x, 1070, x + 2.2, 1420, 302, 304, "reed")  # woven reed shading
 LAYER[0] = "site"
 
 def branch(p0, p1, r0, r1, m="trunk"):
@@ -575,17 +611,32 @@ box(1390, -340, 1520, -250, -40, 110, "woak"); box(1385, -345, 1525, -245, 110, 
 box(1390, -250, 1520, -150, -40, 80, "mesh")
 box(1170, 1395, 1230, 1430, -2, 40, "stone"); tree(1200, 1412, 70, 260, "olive", "olive", 40)
 pot(130, 1100, 22); pot(175, 1120, 16); pot(1200, 1090, 20)
-for x in range(40, 1520, 60):
-    if x < 440 or x > 880: ball(x, 1730, 38, -5, "leaf" if x % 120 else "leaf2", disp=.35)
+if not REF:
+    for x in range(40, 1520, 60):
+        if x < 440 or x > 880: ball(x, 1730, 38, -5, "leaf" if x % 120 else "leaf2", disp=.35)
 for x in range(1250, 1520, 70): ball(x, -380, 35, -10, "leaf2")
 # stone cladding at chosen points
-box(326, 1066, 580, 1072, 0, HF, "stone", "ground")
-box(627, -6, 665, 0, 0, HF, "stone", "ground"); box(775, -6, 815, 0, 0, HF, "stone", "ground")
-box(665, -6, 775, 0, 220, HF, "stone", "ground")
-box(1235, 880, 1241, 1066, 0, HF, "stone", "ground")
-box(440, -6, 627, 0, FL, FL + FH, "stone", "first")
+if not REF:
+    box(326, 1066, 580, 1072, 0, HF, "stone", "ground")
+    box(627, -6, 665, 0, 0, HF, "stone", "ground"); box(775, -6, 815, 0, 0, HF, "stone", "ground")
+    box(665, -6, 775, 0, 220, HF, "stone", "ground")
+    box(1235, 880, 1241, 1066, 0, HF, "stone", "ground")
+    box(440, -6, 627, 0, FL, FL + FH, "stone", "first")
 LAYER[0] = "first"; pot(560, 960, 26, FL); tree(560, 960, 60, 190, "olive", "olive", FL + 30); pot(1180, 1010, 22, FL)
 LAYER[0] = "site"
+if REF:
+    # low plastered garden walls with a gap for the path, front and back
+    for (x0, x1) in ((-150, 640), (800, 1600)): box(x0, -520, x1, -490, -40, 55, "wall"); box(x0, -522, x1, -488, 55, 59, "whitepl")
+    for (x0, x1) in ((-150, 560), (780, 1600)): box(x0, 1790, x1, 1820, -40, 45, "wall"); box(x0, 1788, x1, 1822, 45, 49, "whitepl")
+    for z in range(-480, -10, 55): box(660, z, 780, z + 40, -40, -36, "pave")             # stone slabs to the door
+    # red-leaf ornamental trees, a weeping willow, flowering shrubs at the entry
+    tree(230, -260, 120, 380, "red", "red", n=8); tree(1000, -300, 130, 400, "red", "red", n=8)
+    tree(1500, -700, 260, 760, "willow", "willow", n=10)
+    drift(40, -470, 560, -330, 18, 34, "leaf"); drift(820, -470, 1200, -340, 14, 30, "gaura"); drift(300, -420, 600, -300, 14, 22, "lav")
+    drift(830, -330, 1150, -250, 10, 20, "stipa")
+    tree(-250, 1300, 120, 380, "red", "red", n=8); tree(1420, 1650, 120, 380, "red", "red", n=8)
+    # jasmine cascading over the upper balcony edge
+    for x in range(30, 1220, 45): ball(x, 1072, 16, FL - 8, "jasmine", disp=.2, sub=2)
 # soft background: low hills/neighbouring trees so the horizon is not empty
 for i in range(26):
     a = i / 26 * 2 * math.pi; R = 2300 + rnd() * 400
@@ -724,11 +775,28 @@ P = {
     "grassfx": (grass_clump("p_grass", L_grass, 9, .11, seed=11), 260, 1.0),
     "stipa":  (grass_clump("p_stipa", leafmat("L_stipa", "#a8924e", "#e0d09a", .8, .4), 30, .55, seed=12), 120, 1.0),
     "sant":   (sprig("p_sant", L_olive, .02, .006, 14, .09, spread=1.3, seed=13), 2500, 1.0),
+    "red":    (sprig("p_red", leafmat("L_red", "#6e140e", "#c43a26", .45, .45), .06, .035, 7, .16, seed=14), 900, 1.0),
+    "willow": (None, 140, 1.0), "jasmine": (None, 900, 1.0),
 }
-UPRIGHT = {"lav", "gaura", "grassfx", "stipa"}
+def strand(name, mat, length, n, flower=None, seed=1):
+    """Hanging strand along -X (points down once its X axis is aligned to +Z... then flipped)."""
+    rr = random.Random(seed).random; parts = [([(0, -.002, 0), (-length, -.001, 0), (-length, .001, 0), (0, .002, 0)], [(0, 1, 2, 3)], 1)]
+    for i in range(n):
+        t = (i + .5) / n; vs, fs = leaf(.05 + .02 * rr(), .012, Vector((-t * length, 0, 0)), 3.14 + (1 if i % 2 else -1) * (.4 + .3 * rr()), rr() * 3.14)
+        parts.append((vs, fs, 0))
+        if flower and i % 3 == 0:
+            bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=1, radius=.009)
+            c = Vector((-t * length, (rr() - .5) * .03, (rr() - .5) * .03))
+            parts.append(([tuple(c + v.co) for v in bm.verts], [tuple(v.index for v in f.verts) for f in bm.faces], 2)); bm.free()
+    return proto(name, parts, [mat, MATS["trunk"]] + ([flower] if flower else []))
+if REF:
+    P["willow"] = (strand("p_willow", leafmat("L_willow", "#6e8a2a", "#b4c06a", .5, .4), 1.6, 40, seed=15), 140, 1.0)
+    P["jasmine"] = (strand("p_jasmine", L_leaf, .7, 18, F_gaura, seed=16), 900, 1.0)
+UPRIGHT = {"lav", "gaura", "grassfx", "stipa", "willow", "jasmine"}
 for (mname, ob) in OBJ:
     if mname not in P: continue
     pr, dens, size = P[mname]
+    if pr is None: continue
     area = sum(p.area for p in ob.data.polygons)
     cnt = int(min(1_500_000, area * dens))
     ps = bpy.data.particles.new(f"ps_{ob.name}")
@@ -764,8 +832,25 @@ try:
     sky.altitude = 200; sky.air_density = 1.2; sky.aerosol_density = 1.5
 except Exception as e: print("sky opt", e)
 bg = wn.nodes.new("ShaderNodeBackground"); bg.inputs["Strength"].default_value = .22
+if REF:   # golden hour with soft procedural clouds
+    sun.energy = 6.0; sun.color = (1.0, .74, .48); bg.inputs["Strength"].default_value = .16; SC.view_settings.exposure = .25
+    tc = wn.nodes.new("ShaderNodeTexCoord"); mp = wn.nodes.new("ShaderNodeMapping"); mp.inputs["Scale"].default_value = (1.2, 2.5, 7)
+    nz = wn.nodes.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 2.2; nz.inputs["Detail"].default_value = 9
+    cr = wn.nodes.new("ShaderNodeValToRGB"); cr.color_ramp.elements[0].position = .5; cr.color_ramp.elements[1].position = .72
+    sx = wn.nodes.new("ShaderNodeSeparateXYZ"); mr = wn.nodes.new("ShaderNodeMapRange"); mr.inputs[1].default_value = .03; mr.inputs[2].default_value = .3
+    ml = wn.nodes.new("ShaderNodeMath"); ml.operation = "MULTIPLY"
+    mx = wn.nodes.new("ShaderNodeMix"); mx.data_type = "RGBA"; mx.inputs[7].default_value = (6.0, 4.6, 3.6, 1)
+    wn.links.new(tc.outputs["Generated"], mp.inputs[0]); wn.links.new(mp.outputs[0], nz.inputs[0]); wn.links.new(nz.outputs["Fac"], cr.inputs[0])
+    wn.links.new(tc.outputs["Generated"], sx.inputs[0]); wn.links.new(sx.outputs[2], mr.inputs[0])
+    wn.links.new(cr.outputs[0], ml.inputs[0]); wn.links.new(mr.outputs[0], ml.inputs[1]); wn.links.new(ml.outputs[0], mx.inputs[0])
+    wn.links.new(sky.outputs[0], mx.inputs[6])
 wo = wn.nodes.new("ShaderNodeOutputWorld")
-wn.links.new(sky.outputs[0], bg.inputs[0]); wn.links.new(bg.outputs[0], wo.inputs[0])
+wn.links.new((mx.outputs[2] if REF else sky.outputs[0]), bg.inputs[0]); wn.links.new(bg.outputs[0], wo.inputs[0])
+def set_sun(az_deg, el_deg):
+    sd = Vector((math.cos(math.radians(el_deg)) * math.cos(math.radians(az_deg)), math.cos(math.radians(el_deg)) * math.sin(math.radians(az_deg)), math.sin(math.radians(el_deg))))
+    so.rotation_euler = (-sd).to_track_quat("-Z", "Y").to_euler()
+    try: sky.sun_elevation = math.radians(el_deg); sky.sun_rotation = math.atan2(sd.x, sd.y)
+    except Exception: pass
 
 # warm hidden interior light (2700K) so rooms behind the glass are not black
 def area(name, p, size, energy, col=(1, .85, .68)):
@@ -825,13 +910,19 @@ CAMS = {
     "bedroom": dict(eye=W(395, 140, 385), look=W(170, 95, 110), lens=17, shift=.05),
     "kids": dict(eye=W(1185, FL + 150, 730), look=W(1060, FL + 100, 250), lens=18, shift=.05),
     "balcony": dict(eye=W(1170, FL + 160, 1035), look=W(300, FL + 130, 860), lens=20, shift=.05),
+    # straight-on elevations after the reference images (sun set per view to rake across each facade)
+    "ref_front": dict(eye=W(620, 160, -1350), look=W(620, 160, 0), lens=28, shift=.16, sun=(140, 15)),
+    "ref_garden": dict(eye=W(620, 160, 2300), look=W(620, 160, 1066), lens=24, shift=.16, sun=(220, 16)),
+    "ref_east": dict(eye=W(2450, 160, 560), look=W(1235, 160, 560), lens=26, shift=.16, sun=(40, 15)),
     # from the street side, at the entry
     "entry": dict(eye=W(250, 140, -1250), look=W(700, 140, 0), lens=22, shift=.18),
 }
 
 os.makedirs(OUT, exist_ok=True)
 for v in [s for s in A.views.split(",") if s]:
-    cam = camera(v, **CAMS[v]); SC.camera = cam
+    cfg = dict(CAMS[v]); sv = cfg.pop("sun", None)
+    if sv: set_sun(*sv)
+    cam = camera(v, **cfg); SC.camera = cam
     # interior shots: hide the outer trees so they do not cast long shadows into the room
     r.filepath = os.path.join(OUT, f"{A.tag}_{v}.png")
     if not A.no_render:
