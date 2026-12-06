@@ -528,9 +528,9 @@ const OPTS=[
   desc:'קרקע טוסקנית באבן וטיח. בקומה העליונה חיפוי עץ אנכי, טיח כמעט לבן ומסגרות ברונזה כהות.',img:[['v03_tuscan_nordic_garden_eye','מהגינה, בגובה העיניים'],['v03_tuscan_nordic_garden_high','מבט גבוה על המרפסת']]},
  {id:'jo',name:'יפנדי־אורגני',sub:'גרסה 4',wall:'#f3e6d2',frame:'#2e2721',oak:'#d4ab84',tile:'#f2dccf',has:[...BASE,'agave','amph'],
   desc:'טיח סיד מנומר, ברונזה כהה ואלון. בפנים ריהוט רך ומעוגל: ספה מפשתן, כורסאות בוקלה, שולחן טרוורטין. גינה ים־תיכונית יבשה, בלי ברושים.',img:[['v04_japandi_organic_garden_eye','מהגינה, בגובה העיניים'],['v04_japandi_organic_garden_high','מבט גבוה על המרפסת'],['v04_japandi_organic_living_jo','הסלון, מהמטבח'],['v05_full_house_entry','חזית הכניסה'],['v05_full_house_aerial_n','מבט אווירי מצפון'],['v05_full_house_aerial_s','מבט אווירי מדרום'],['v05_full_house_east','הצד המזרחי'],['v05_full_house_living','המטבח והסלון'],['v05_full_house_bedroom','חדר השינה'],['v05_full_house_kids','חדר ילדים, קומה א׳'],['v05_full_house_balcony','המרפסת העליונה']]},
- {id:'ref',name:'לפי ההשראה',sub:'גרסה 6',wall:'#f0dcbc',frame:'#2e2721',oak:'#d4ab84',tile:'#ffffff',has:BASE.filter(k=>k!=='roof'&&k!=='stone').concat(['agave','amph']),
-  desc:'בהשראת התמונות ששלחת: גג שטוח דק ולבן, טיח חול חמים עם מרקם, פרגולות אלומיניום לבנות, מעקה מוטות דק, דלת אלון אנכית, עצים אדומים, ערבה בוכייה ויסמין. אור שקיעה זהוב.',
-  img:[['v06_reference_ref_front','חזית הכניסה'],['v06_reference_ref_garden','חזית הגינה'],['v06_reference_ref_east','הצד המזרחי']]}
+ {id:'ref',name:'לפי ההשראה',sub:'גרסאות 6–7',wall:'#f0dcbc',frame:'#2e2721',oak:'#d4ab84',tile:'#ffffff',has:BASE.filter(k=>k!=='roof'&&k!=='stone').concat(['agave','amph']),
+  desc:'בהשראת התמונות ששלחת: גג לבן דק, משופע לצד אחד (גרסה 7) או שטוח (גרסה 6), טיח חול חמים עם מרקם, פרגולות אלומיניום לבנות, מעקה מוטות דק, דלת אלון אנכית, עצים אדומים, ערבה בוכייה ויסמין. אור שקיעה זהוב.',
+  img:[['v07_mono_pitch_ref_east','גג משופע לצד אחד, מהצד'],['v07_mono_pitch_ref_garden','גג משופע לצד אחד, חזית הגינה'],['v07_mono_pitch_ref_front','גג משופע לצד אחד, חזית הכניסה'],['v06_reference_ref_front','גג שטוח, חזית הכניסה'],['v06_reference_ref_garden','גג שטוח, חזית הגינה'],['v06_reference_ref_east','גג שטוח, הצד המזרחי']]}
 ];
 let marks={},notes={},optId='jo';
 try{marks=JSON.parse(localStorage.getItem('buchman-marks')||'{}');notes=JSON.parse(localStorage.getItem('buchman-notes')||'{}');optId=localStorage.getItem('buchman-opt')||'jo';}catch(e){}
