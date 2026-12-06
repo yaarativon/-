@@ -457,7 +457,22 @@ else:
 LAYER[0] = "roof"
 EV = FL + FH; Z0, Z1, OV = 137, 778, 45
 if REF:   # thin flat white slab with a deep overhang, like the reference images
-    box(-60, 80, 1295, 840, EV + 12, EV + 34, "whitepl")
+    # mono-pitch roof: low edge toward the entry (north), rising toward the garden, thin white slab
+    RZ0, RZ1, RH, RT = 80, 860, 210, 22
+    ry = lambda z: EV + 18 + (z - RZ0) / (RZ1 - RZ0) * RH
+    add_geo("whitepl", [W(-60, ry(RZ0), RZ0), W(1295, ry(RZ0), RZ0), W(1295, ry(RZ1), RZ1), W(-60, ry(RZ1), RZ1),
+                        W(-60, ry(RZ0) + RT, RZ0), W(1295, ry(RZ0) + RT, RZ0), W(1295, ry(RZ1) + RT, RZ1), W(-60, ry(RZ1) + RT, RZ1)], CUBE_F)
+    for xw in (0, 1210):   # sloped side walls (plastered infill up to the roof)
+        prof = [(137, -14), (778, -14), (778, ry(778) - EV), (137, ry(137) - EV)]
+        v = [W(xw - .5, EV + y, z) for (z, y) in prof] + [W(xw + 25.5, EV + y, z) for (z, y) in prof]
+        add_geo("wall", v, [(3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)])
+    box(0, 112, 452, 137, EV, ry(137) + 2, "wall"); box(615, 171, 1235, 196, EV, ry(196) + 2, "wall")
+    box(25, 137, 1210, 171, EV, ry(150), "wall")
+    # high clerestory band toward the garden, slim dark-bronze mullions
+    box(0, 753, 1235, 778, EV, EV + 30, "wall")
+    box(25, 764, 1210, 767, EV + 30, ry(753) - 4, "glass")
+    for x in range(25, 1211, 148): box(x, 760, x + 5, 771, EV + 30, ry(753), "frame")
+    box(25, 760, 1210, 771, EV + 30, EV + 35, "frame")
     box(400, -30, 680, 137, EV + 12, EV + 30, "whitepl")
     box(-40, 1066, 1275, 1115, HF, FL, "whitepl")                                       # slab edge over the living room
     box(600, -95, 840, 0, 236, 252, "whitepl")                                         # entry canopy
