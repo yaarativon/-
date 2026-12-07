@@ -98,6 +98,16 @@ body{background:linear-gradient(var(--sky1),var(--sky2));color:var(--ink);font:1
 .acts button{font:600 15px Assistant,Arial,sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
 .acts button.p{background:var(--acc);border-color:var(--acc);color:#fff}
 #ok{font-size:14px;color:#5f7a4a;align-self:center}
+.ed{margin-top:14px;padding-top:10px;border-top:2px solid var(--line)}
+.ed textarea{min-height:60px}
+.ed .ex{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+.ed .ex button{font:14px Assistant,Arial,sans-serif;min-height:34px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.ed .rep{min-height:1.4em;margin:6px 0;font-size:15px}
+.ed .rep.err{color:#9b3b2a}
+.ed .man{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 8px;align-items:center;margin-top:8px;font-size:15px}
+.ed .man input[type=color]{width:52px;height:36px;border:1px solid var(--line);border-radius:8px;background:transparent;padding:2px}
+.ed select{font:15px Assistant,Arial,sans-serif;min-height:36px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--ink)}
+.ed ol{margin:6px 0 0;padding-inline-start:20px;font-size:14px;color:var(--mute)}
 .optbtn{display:none}
 .lb{position:fixed;inset:0;background:rgba(20,16,12,.88);display:none;place-items:center;z-index:20;padding:16px}
 .lb.on{display:grid}.lb img{max-width:100%;max-height:calc(100dvh - 90px);border-radius:10px}
@@ -118,6 +128,22 @@ body{background:linear-gradient(var(--sky1),var(--sky2));color:var(--ink);font:1
     <div id="els"></div>
     <label for="notes"><h2 style="margin-top:12px">הערות לחלופה הזו</h2></label>
     <textarea id="notes" placeholder="למשל: אוהבת את חיפוי העץ, אבל רק בגמלונים"></textarea>
+    <section class="ed" aria-labelledby="edh">
+      <h2 id="edh">שינויים בתלת־ממד</h2>
+      <label for="edq" class="d" style="display:block;color:var(--mute);font-size:14px">כתבי במילים שלך מה לשנות, והמודל יתעדכן.</label>
+      <textarea id="edq" placeholder="למשל: צבעי את הקירות בלבן חם והוסיפי שני עצי זית בחזית"></textarea>
+      <div class="ex" id="ex"><button>גג משופע לצד אחד</button><button>מסגרות חלונות בשחור</button><button>להוסיף 3 עצים אדומים בגינה</button><button>להסיר את הברושים</button></div>
+      <div class="acts" style="margin-top:0"><button class="p" id="edgo">ביצוע השינוי</button><button id="edundo">ביטול השינוי האחרון</button></div>
+      <p class="rep" id="edrep" aria-live="polite"></p>
+      <div class="man">
+        <label for="c-walls">צבע הקירות</label><input type="color" id="c-walls" data-t="walls">
+        <label for="c-frames">צבע מסגרות החלונות</label><input type="color" id="c-frames" data-t="frames">
+        <label for="c-wood">גוון העץ</label><input type="color" id="c-wood" data-t="wood">
+        <label for="c-roof">צבע הגג</label><input type="color" id="c-roof" data-t="roof">
+        <label for="roofsel">צורת הגג</label><select id="roofsel"><option value="gable">משופע לשני צדדים</option><option value="mono">משופע לצד אחד</option><option value="flat">שטוח</option></select>
+      </div>
+      <ol id="edlog"></ol>
+    </section>
     <div class="acts"><button class="p" id="copy">העתקת הסיכום</button><button id="reset">ניקוי הסימונים</button><span id="ok" aria-live="polite"></span></div>
   </div>
 </aside>
@@ -360,6 +386,16 @@ for(const xw of [25,1235]){
  g.rotation.y=-Math.PI/2;g.position.set((xw-CX)/100,EV/100,0);g.castShadow=true;g.receiveShadow=true;roofG.add(g);
 }
 box(440,0,627,137,EV,EV+20,mat.concrete,roofG); // flat top over the stair bay
+mat.slab=M('#f1ece3',.85);
+const roofMonoG=new THREE.Group(),roofFlatG=new THREE.Group();S.add(roofMonoG,roofFlatG);
+{const RZ0=80,RZ1=860,RH=210,ry=z=>EV+18+(z-RZ0)/(RZ1-RZ0)*RH,ang=Math.atan2(RH,RZ1-RZ0),L=Math.hypot(RH,RZ1-RZ0);
+ const sl=new THREE.Mesh(new THREE.BoxGeometry(13.55,.22,L/100),mat.slab);sl.position.copy(V(617,(ry(RZ0)+ry(RZ1))/2+11,(RZ0+RZ1)/2));sl.rotation.x=-ang;sl.castShadow=sl.receiveShadow=true;roofMonoG.add(sl);
+ for(const xw of [25,1235]){const sh=new THREE.Shape();sh.moveTo((137-CZ)/100,-.14);sh.lineTo((778-CZ)/100,-.14);sh.lineTo((778-CZ)/100,(ry(778)-EV)/100);sh.lineTo((137-CZ)/100,(ry(137)-EV)/100);sh.closePath();
+  const g=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:.25,bevelEnabled:false}),mat.wall);g.rotation.y=-Math.PI/2;g.position.set((xw-CX)/100,EV/100,0);g.castShadow=g.receiveShadow=true;roofMonoG.add(g);}
+ box(0,112,452,137,EV,ry(137)+2,mat.wall,roofMonoG);box(615,171,1235,196,EV,ry(196)+2,mat.wall,roofMonoG);box(25,137,1210,171,EV,ry(150),mat.wall,roofMonoG);
+ box(0,753,1235,778,EV,EV+30,mat.wall,roofMonoG);box(25,764,1210,767,EV+30,ry(753)-4,mat.glass,roofMonoG);
+ for(let x=25;x<1211;x+=148)box(x,760,x+5,771,EV+30,ry(753),mat.frame,roofMonoG);box(440,0,627,137,EV,EV+20,mat.concrete,roofMonoG);}
+box(-60,80,1295,840,EV+12,EV+34,mat.slab,roofFlatG);box(440,0,627,137,EV,EV+20,mat.concrete,roofFlatG);
 
 /* ================= SITE ================= */
 cur=site;
@@ -482,7 +518,7 @@ function apply(){
  const fCut=(st.floor==='first'&&!st.full)?110:FH;
  buildWalls(PG,gW,gCut,0);buildWalls(PF,fW,fCut,FL);
  const up=st.floor!=='ground';fG.visible=fW.visible=up;
- roofG.visible=st.roof&&up&&fCut>=FH&&shown('roof');timberG.visible=shown('timber')&&fCut>=FH;
+ {const rv=st.roof&&up&&fCut>=FH&&shown('roof'),rs=roofShape();roofG.visible=rv&&rs==='gable';roofMonoG.visible=rv&&rs==='mono';roofFlatG.visible=rv&&rs==='flat';}timberG.visible=shown('timber')&&fCut>=FH;
  for(const k in EL)if(k!=='roof'&&k!=='timber')EL[k].forEach(g=>g.visible=shown(k));
  document.getElementById('t-roof').setAttribute('aria-pressed',st.roof);
  gL.visible=st.labels&&st.floor==='ground';fL.visible=st.labels&&up&&!roofG.visible;
@@ -517,7 +553,7 @@ document.getElementById('t-roof').addEventListener('click',()=>{st.roof=!st.roof
 document.getElementById('t-labels').addEventListener('click',()=>{st.labels=!st.labels;apply();});
 
 /* ---------- design options ---------- */
-const ELS=[['roof','גג רעפים משופע'],['perg','פרגולה מעל המרפסת'],['perg2','פרגולה במרפסת העליונה'],['stone','חיפוי אבן גיר'],['timber','חיפוי עץ אנכי בקומה העליונה'],
+const ELS=[['roof','גג'],['perg','פרגולה מעל המרפסת'],['perg2','פרגולה במרפסת העליונה'],['stone','חיפוי אבן גיר'],['timber','חיפוי עץ אנכי בקומה העליונה'],
  ['cypress','ברושים'],['olives','עצי זית'],['lav','לבנדר, רוזמרין וגאורה'],['agave','אגבות, דגניים ורימון'],['amph','כדי חרס וספסל אבן'],['lawn','מדשאה קטנה'],
  ['beds','ערוגות ירק מקורטן'],['citrus','עצי הדר'],['okitchen','מטבח חוץ וטאבון'],['shower','מקלחת חוץ'],['coop','לול'],['hedge','גדר חיה']];
 const BASE=['roof','perg','perg2','stone','olives','lav','beds','citrus','okitchen','shower','coop','hedge'];
@@ -528,15 +564,43 @@ const OPTS=[
   desc:'קרקע טוסקנית באבן וטיח. בקומה העליונה חיפוי עץ אנכי, טיח כמעט לבן ומסגרות ברונזה כהות.',img:[['v03_tuscan_nordic_garden_eye','מהגינה, בגובה העיניים'],['v03_tuscan_nordic_garden_high','מבט גבוה על המרפסת']]},
  {id:'jo',name:'יפנדי־אורגני',sub:'גרסה 4',wall:'#f3e6d2',frame:'#2e2721',oak:'#d4ab84',tile:'#f2dccf',has:[...BASE,'agave','amph'],
   desc:'טיח סיד מנומר, ברונזה כהה ואלון. בפנים ריהוט רך ומעוגל: ספה מפשתן, כורסאות בוקלה, שולחן טרוורטין. גינה ים־תיכונית יבשה, בלי ברושים.',img:[['v04_japandi_organic_garden_eye','מהגינה, בגובה העיניים'],['v04_japandi_organic_garden_high','מבט גבוה על המרפסת'],['v04_japandi_organic_living_jo','הסלון, מהמטבח'],['v05_full_house_entry','חזית הכניסה'],['v05_full_house_aerial_n','מבט אווירי מצפון'],['v05_full_house_aerial_s','מבט אווירי מדרום'],['v05_full_house_east','הצד המזרחי'],['v05_full_house_living','המטבח והסלון'],['v05_full_house_bedroom','חדר השינה'],['v05_full_house_kids','חדר ילדים, קומה א׳'],['v05_full_house_balcony','המרפסת העליונה']]},
- {id:'ref',name:'לפי ההשראה',sub:'גרסאות 6–7',wall:'#f0dcbc',frame:'#2e2721',oak:'#d4ab84',tile:'#ffffff',has:BASE.filter(k=>k!=='roof'&&k!=='stone').concat(['agave','amph']),
+ {id:'ref',name:'לפי ההשראה',sub:'גרסאות 6–7',roof:'mono',wall:'#f0dcbc',frame:'#2e2721',oak:'#d4ab84',tile:'#ffffff',has:BASE.filter(k=>k!=='stone').concat(['agave','amph']),
   desc:'בהשראת התמונות ששלחת: גג לבן דק, משופע לצד אחד (גרסה 7) או שטוח (גרסה 6), טיח חול חמים עם מרקם, פרגולות אלומיניום לבנות, מעקה מוטות דק, דלת אלון אנכית, עצים אדומים, ערבה בוכייה ויסמין. אור שקיעה זהוב.',
   img:[['v07_mono_pitch_ref_east','גג משופע לצד אחד, מהצד'],['v07_mono_pitch_ref_garden','גג משופע לצד אחד, חזית הגינה'],['v07_mono_pitch_ref_front','גג משופע לצד אחד, חזית הכניסה'],['v06_reference_ref_front','גג שטוח, חזית הכניסה'],['v06_reference_ref_garden','גג שטוח, חזית הגינה'],['v06_reference_ref_east','גג שטוח, הצד המזרחי']]}
 ];
-let marks={},notes={},optId='jo';
-try{marks=JSON.parse(localStorage.getItem('buchman-marks')||'{}');notes=JSON.parse(localStorage.getItem('buchman-notes')||'{}');optId=localStorage.getItem('buchman-opt')||'jo';}catch(e){}
+let marks={},notes={},optId='jo',custom={},hist=[];
+try{custom=JSON.parse(localStorage.getItem('buchman-custom')||'{}');marks=JSON.parse(localStorage.getItem('buchman-marks')||'{}');notes=JSON.parse(localStorage.getItem('buchman-notes')||'{}');optId=localStorage.getItem('buchman-opt')||'jo';}catch(e){}
 if(!OPTS.some(o=>o.id===optId))optId='jo';
-const save=()=>{try{localStorage.setItem('buchman-marks',JSON.stringify(marks));localStorage.setItem('buchman-notes',JSON.stringify(notes));localStorage.setItem('buchman-opt',optId);}catch(e){}};
+const save=()=>{try{localStorage.setItem('buchman-custom',JSON.stringify(custom));localStorage.setItem('buchman-marks',JSON.stringify(marks));localStorage.setItem('buchman-notes',JSON.stringify(notes));localStorage.setItem('buchman-opt',optId);}catch(e){}};
 const opt=()=>OPTS.find(o=>o.id===optId);
+const cu=()=>custom[optId]=custom[optId]||{colors:{},roof:'',trees:[],log:[]};
+function roofShape(){return (custom[optId]&&custom[optId].roof)||opt().roof||'gable';}
+const customG=new THREE.Group();site.add(customG);
+const mRed=M('#a8321f',.8),mWil=M('#93a54e',.85),AREAS={front:[-100,1300,-470,-130],garden:[-50,1300,1450,1720],east:[1290,1560,-100,1000],west:[-450,-80,0,1050]};
+function plantTrees(){while(customG.children.length)customG.remove(customG.children[0]);const keep=cur;cur=customG;
+ for(const t of (custom[optId]||{}).trees||[]){const [x,z]=[t.x,t.z];
+  if(t.k==='cypress')cone(x,z,45,600,mat.cyp);else if(t.k==='red')tree(x,z,110,360,mRed,mRed);else if(t.k==='citrus'){tree(x,z,80,220,mat.citrus,mat.citrus);}
+  else if(t.k==='willow')tree(x,z,230,620,mWil,mWil);else tree(x,z,150,420,mat.olive,mat.olive2);}
+ cur=keep;}
+const CMAT={walls:()=>[mat.wall],frames:()=>[mat.frame],wood:()=>[mat.oak,mat.woak],roof:()=>[mat.tile,mat.slab],stone:()=>[mat.stone],paving:()=>[mat.pave],grass:()=>[mat.grass]};
+const hex=m=>'#'+m.color.clone().convertLinearToSRGB().getHexString();
+function applyCustom(){const c=custom[optId]||{};for(const [k,h] of Object.entries(c.colors||{}))if(CMAT[k]&&/^#[0-9a-f]{6}$/i.test(h))CMAT[k]().forEach(m=>tint(m,h));
+ plantTrees();for(const id of ['walls','frames','wood','roof']){const el=document.getElementById('c-'+id);el.value=hex(CMAT[id]()[0]);}
+ document.getElementById('roofsel').value=roofShape();
+ const lg=document.getElementById('edlog');lg.innerHTML='';(c.log||[]).forEach(t=>{const li=document.createElement('li');li.textContent=t;lg.appendChild(li);});}
+function snap(){hist.push(JSON.stringify({custom,marks}));if(hist.length>30)hist.shift();}
+function runOps(ops){const c=cu(),m=marks[optId]=marks[optId]||{};let n=0;
+ for(const o of Array.isArray(ops)?ops:[]){
+  if(o.op==='color'&&CMAT[o.target]&&/^#[0-9a-f]{6}$/i.test(o.hex)){c.colors[o.target]=o.hex;n++;}
+  else if((o.op==='show'||o.op==='hide')&&ELS.some(e=>e[0]===o.el)){m[o.el]=o.op==='show'?'keep':'remove';n++;}
+  else if(o.op==='roof'&&['gable','mono','flat'].includes(o.shape)){c.roof=o.shape;m.roof='';n++;}
+  else if(o.op==='tree'&&['olive','red','cypress','citrus','willow'].includes(o.kind)){const a=AREAS[o.area]||AREAS.garden,k=Math.max(1,Math.min(8,o.count|0||1));
+   for(let i=0;i<k;i++)c.trees.push({k:o.kind,x:Math.round(a[0]+Math.random()*(a[1]-a[0])),z:Math.round(a[2]+Math.random()*(a[3]-a[2]))});n++;}
+  else if(o.op==='clear_trees'){c.trees=[];n++;}
+  else if(o.op==='option'&&OPTS.some(p=>p.id===o.id)){optId=o.id;n++;}
+  else if(o.op==='floor'&&['ground','first','all'].includes(o.name)){st.floor=o.name;st.full=o.name==='all';n++;}
+  else if(o.op==='view'&&views[o.name]){setTimeout(()=>go(o.name),50);n++;}}
+ return n;}
 function shown(k){const m=(marks[optId]||{})[k];return m==='keep'||(m!=='remove'&&opt().has.includes(k));}
 const tint=(m,h)=>{m.color.set(h).convertSRGBToLinear();};
 const tabs=document.getElementById('tabs'),els=document.getElementById('els'),gal=document.getElementById('gal'),notesEl=document.getElementById('notes');
@@ -550,8 +614,8 @@ function renderOpt(){
   return `<div class="el${shown(k)?'':' off'}"><span class="n">${n}<small>${inO?'כלול בחלופה':'לא כלול בחלופה'}</small></span>
   <button class="k" data-k="${k}" data-m="keep" aria-pressed="${m==='keep'}">${inO?'לשמור':'להוסיף'}</button><button class="r" data-k="${k}" data-m="remove" aria-pressed="${m==='remove'}">להסיר</button></div>`;}).join('');
  notesEl.value=notes[optId]||'';
- tint(mat.wall,o.wall);tint(mat.frame,o.frame);tint(mat.oak,o.oak);tint(mat.tile,o.tile);
- apply();
+ tint(mat.wall,o.wall);tint(mat.frame,o.frame);tint(mat.oak,o.oak);tint(mat.woak,'#ffffff');tint(mat.tile,o.tile);tint(mat.slab,'#f1ece3');tint(mat.stone,'#ffffff');tint(mat.pave,'#ffffff');tint(mat.grass,'#ffffff');
+ applyCustom();apply();
 }
 tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;optId=b.dataset.o;save();renderOpt();});
 els.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const m=marks[optId]=marks[optId]||{};
@@ -564,11 +628,40 @@ document.getElementById('lbc').addEventListener('click',closeLb);lb.addEventList
 addEventListener('keydown',e=>{if(e.key==='Escape')closeLb();});
 document.getElementById('copy').addEventListener('click',async()=>{
  const t=OPTS.map(o=>{const m=marks[o.id]||{};const k=ELS.filter(([e])=>m[e]==='keep').map(x=>x[1]),r=ELS.filter(([e])=>m[e]==='remove').map(x=>x[1]);
-  if(!k.length&&!r.length&&!notes[o.id])return '';
-  return `${o.name} (${o.sub}):`+(k.length?`\nלשמור/להוסיף: ${k.join(', ')}`:'')+(r.length?`\nלהסיר: ${r.join(', ')}`:'')+(notes[o.id]?`\nהערות: ${notes[o.id]}`:'');}).filter(Boolean).join('\n\n')||'עוד לא סימנתי כלום.';
+  const lg=(custom[o.id]||{}).log||[];if(!k.length&&!r.length&&!notes[o.id]&&!lg.length)return '';
+  return `${o.name} (${o.sub}):`+(k.length?`\nלשמור/להוסיף: ${k.join(', ')}`:'')+(r.length?`\nלהסיר: ${r.join(', ')}`:'')+(lg.length?`\nשינויים בתלת־ממד: ${lg.join('; ')}`:'')+(notes[o.id]?`\nהערות: ${notes[o.id]}`:'');}).filter(Boolean).join('\n\n')||'עוד לא סימנתי כלום.';
  const ok=document.getElementById('ok');try{await navigator.clipboard.writeText(t);ok.textContent='הועתק. אפשר להדביק בצ׳אט.';}catch(e){ok.textContent='ההעתקה נחסמה בדפדפן.';}
  setTimeout(()=>ok.textContent='',4000);});
-document.getElementById('reset').addEventListener('click',()=>{marks[optId]={};save();renderOpt();});
+document.getElementById('reset').addEventListener('click',()=>{snap();marks[optId]={};custom[optId]={colors:{},roof:'',trees:[],log:[]};save();renderOpt();});
+const edq=document.getElementById('edq'),edrep=document.getElementById('edrep'),edgo=document.getElementById('edgo');
+const say=(t,err)=>{edrep.textContent=t;edrep.classList.toggle('err',!!err);};
+document.getElementById('ex').addEventListener('click',e=>{const b=e.target.closest('button');if(b){edq.value=b.textContent;edq.focus();}});
+let sampleP=null;const getSample=()=>sampleP=sampleP||(window.claude&&claude.use?claude.use('sample').catch(()=>null):Promise.resolve(null));
+edgo.addEventListener('click',async()=>{const q=edq.value.trim();if(!q){say('כתבי קודם מה לשנות.',1);return;}
+ const sample=await getSample();if(!sample){say('העוזר לא זמין בתצוגה הזו. אפשר לשנות צבעים וצורת גג בכלים שמתחת, או לכתוב לי בצ׳אט.',1);return;}
+ edgo.disabled=true;say('חושב…');
+ const state={option:opt().name,roof:roofShape(),colors:Object.fromEntries(Object.keys(CMAT).map(k=>[k,hex(CMAT[k]()[0])])),elements:ELS.map(([k,n])=>({id:k,name:n,visible:shown(k)})),extra_trees:(cu().trees||[]).length};
+ const prompt=`You edit a live 3D model (three.js) of a family house in Israel. Turn the Hebrew request into JSON only, no prose outside JSON:
+{"reply":"one short friendly Hebrew sentence to the user (a woman) saying what changed or why not","ops":[...]}
+Allowed ops (use only these):
+{"op":"color","target":"walls|frames|wood|roof|stone|paving|grass","hex":"#rrggbb"}  (realistic material colours)
+{"op":"show","el":ID} or {"op":"hide","el":ID}  IDs: ${ELS.map(([k,n])=>k+'='+n).join(', ')}
+{"op":"roof","shape":"gable|mono|flat"}  (gable = משופע לשני צדדים, mono = משופע לצד אחד, flat = שטוח)
+{"op":"tree","kind":"olive|red|cypress|citrus|willow","area":"front|garden|east|west","count":1-8}  (front = חזית הכניסה, garden = הגינה מאחור)
+{"op":"clear_trees"}  removes trees added earlier with "tree"
+{"op":"option","id":"tj|tn|jo|ref"}  design options: tj טוסקני־יפנדי, tn טוסקני־נורדי, jo יפנדי־אורגני, ref לפי ההשראה
+{"op":"view","name":"top|garden|entry|living"}   {"op":"floor","name":"ground|first|all"}
+If part of the request cannot be done with these (moving walls, new windows, furniture, materials not listed), do what you can and say in "reply" that the rest needs a full render, so she should write it in the chat with Claude.
+Current state: ${JSON.stringify(state)}
+Request: ${q}`;
+ try{const r=await sample.json(prompt,{modelTier:'default'});snap();const n=runOps(r&&r.ops);
+  if(n){cu().log.push(q);save();renderOpt();}
+  say(String((r&&r.reply)||(n?'עודכן.':'לא הצלחתי להבין מה לשנות. נסי לנסח אחרת.')),!n);if(n)edq.value='';}
+ catch(e){say(e&&e.code==='rate_limited'?'יותר מדי בקשות ברצף. נסי שוב בעוד רגע.':e&&e.code==='not_granted'?'לא אושרה גישה לעוזר. אפשר להשתמש בכלים שמתחת.':'משהו השתבש. נסי שוב.',1);}
+ finally{edgo.disabled=false;}});
+document.getElementById('edundo').addEventListener('click',()=>{const h=hist.pop();if(!h){say('אין מה לבטל.',1);return;}const o=JSON.parse(h);custom=o.custom;marks=o.marks;save();renderOpt();say('בוטל השינוי האחרון.');});
+document.querySelectorAll('.man input[type=color]').forEach(el=>el.addEventListener('change',()=>{snap();const c=cu();c.colors[el.dataset.t]=el.value;c.log.push(document.querySelector(`label[for=${el.id}]`).textContent+': '+el.value);save();renderOpt();}));
+document.getElementById('roofsel').addEventListener('change',e=>{snap();const c=cu();c.roof=e.target.value;(marks[optId]=marks[optId]||{}).roof='';c.log.push('צורת הגג: '+e.target.selectedOptions[0].textContent);save();renderOpt();});
 const ob=document.getElementById('optbtn'),op=document.getElementById('opt');
 ob.addEventListener('click',()=>{const o=op.classList.toggle('open');ob.setAttribute('aria-expanded',o);});
 renderOpt();
