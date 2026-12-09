@@ -17,6 +17,7 @@ ap.add_argument("--samples", type=int, default=128)
 ap.add_argument("--tag", default="v01")
 ap.add_argument("--style", default="tuscan_japandi", choices=["tuscan_japandi", "tuscan_nordic", "japandi_organic", "reference"])
 ap.add_argument("--no-render", action="store_true")
+ap.add_argument("--roof", default="slab", choices=["slab", "tile"])
 A = ap.parse_args(sys.argv[1:] if "--" not in sys.argv else sys.argv[sys.argv.index("--") + 1:])
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "renders")
@@ -462,6 +463,15 @@ if REF:   # thin flat white slab with a deep overhang, like the reference images
     ry = lambda z: EV + 18 + (z - RZ0) / (RZ1 - RZ0) * RH
     add_geo("whitepl", [W(-60, ry(RZ0), RZ0), W(1295, ry(RZ0), RZ0), W(1295, ry(RZ1), RZ1), W(-60, ry(RZ1), RZ1),
                         W(-60, ry(RZ0) + RT, RZ0), W(1295, ry(RZ0) + RT, RZ0), W(1295, ry(RZ1) + RT, RZ1), W(-60, ry(RZ1) + RT, RZ1)], CUBE_F)
+    if A.roof == "tile":   # red clay tiles laid on the slab, slab edge left visible as a thin pale fascia
+        TT = 7
+        add_geo("tile", [W(-55, ry(RZ0) + RT, RZ0 + 4), W(1290, ry(RZ0) + RT, RZ0 + 4), W(1290, ry(RZ1) + RT, RZ1 - 4), W(-55, ry(RZ1) + RT, RZ1 - 4),
+                         W(-55, ry(RZ0) + RT + TT, RZ0 + 4), W(1290, ry(RZ0) + RT + TT, RZ0 + 4), W(1290, ry(RZ1) + RT + TT, RZ1 - 4), W(-55, ry(RZ1) + RT + TT, RZ1 - 4)], CUBE_F)
+        box(-62, RZ1 - 10, 1297, RZ1 + 2, ry(RZ1) + RT, ry(RZ1) + RT + TT + 5, "tile")   # top cap along the high edge
+        box(-62, RZ0 - 6, 1297, RZ0 + 14, ry(RZ0) - 2, ry(RZ0) + RT + TT + 3, "tile")    # eave course on the low edge
+        for xe in (-64, 1290):                                                           # verge tiles on both gable ends
+            add_geo("tile", [W(xe, ry(RZ0) + RT - 8, RZ0), W(xe + 10, ry(RZ0) + RT - 8, RZ0), W(xe + 10, ry(RZ1) + RT - 8, RZ1), W(xe, ry(RZ1) + RT - 8, RZ1),
+                             W(xe, ry(RZ0) + RT + TT + 4, RZ0), W(xe + 10, ry(RZ0) + RT + TT + 4, RZ0), W(xe + 10, ry(RZ1) + RT + TT + 4, RZ1), W(xe, ry(RZ1) + RT + TT + 4, RZ1)], CUBE_F)
     for xw in (0, 1210):   # sloped side walls (plastered infill up to the roof)
         prof = [(137, -14), (778, -14), (778, ry(778) - EV), (137, ry(137) - EV)]
         v = [W(xw - .5, EV + y, z) for (z, y) in prof] + [W(xw + 25.5, EV + y, z) for (z, y) in prof]

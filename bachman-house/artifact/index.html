@@ -390,6 +390,7 @@ mat.slab=M('#f1ece3',.85);
 const roofMonoG=new THREE.Group(),roofFlatG=new THREE.Group();S.add(roofMonoG,roofFlatG);
 {const RZ0=80,RZ1=860,RH=210,ry=z=>EV+18+(z-RZ0)/(RZ1-RZ0)*RH,ang=Math.atan2(RH,RZ1-RZ0),L=Math.hypot(RH,RZ1-RZ0);
  const sl=new THREE.Mesh(new THREE.BoxGeometry(13.55,.22,L/100),mat.slab);sl.position.copy(V(617,(ry(RZ0)+ry(RZ1))/2+11,(RZ0+RZ1)/2));sl.rotation.x=-ang;sl.castShadow=sl.receiveShadow=true;roofMonoG.add(sl);
+ const tl=new THREE.Mesh(new THREE.BoxGeometry(13.45,.08,L/100-.06),mat.tile);tl.position.copy(sl.position);tl.rotation.x=-ang;tl.translateY(.15);tl.castShadow=tl.receiveShadow=true;roofMonoG.add(tl);
  for(const xw of [25,1235]){const sh=new THREE.Shape();sh.moveTo((137-CZ)/100,-.14);sh.lineTo((778-CZ)/100,-.14);sh.lineTo((778-CZ)/100,(ry(778)-EV)/100);sh.lineTo((137-CZ)/100,(ry(137)-EV)/100);sh.closePath();
   const g=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:.25,bevelEnabled:false}),mat.wall);g.rotation.y=-Math.PI/2;g.position.set((xw-CX)/100,EV/100,0);g.castShadow=g.receiveShadow=true;roofMonoG.add(g);}
  box(0,112,452,137,EV,ry(137)+2,mat.wall,roofMonoG);box(615,171,1235,196,EV,ry(196)+2,mat.wall,roofMonoG);box(25,137,1210,171,EV,ry(150),mat.wall,roofMonoG);
@@ -564,9 +565,9 @@ const OPTS=[
   desc:'קרקע טוסקנית באבן וטיח. בקומה העליונה חיפוי עץ אנכי, טיח כמעט לבן ומסגרות ברונזה כהות.',img:[['v03_tuscan_nordic_garden_eye','מהגינה, בגובה העיניים'],['v03_tuscan_nordic_garden_high','מבט גבוה על המרפסת']]},
  {id:'jo',name:'יפנדי־אורגני',sub:'גרסה 4',wall:'#f3e6d2',frame:'#2e2721',oak:'#d4ab84',tile:'#f2dccf',has:[...BASE,'agave','amph'],
   desc:'טיח סיד מנומר, ברונזה כהה ואלון. בפנים ריהוט רך ומעוגל: ספה מפשתן, כורסאות בוקלה, שולחן טרוורטין. גינה ים־תיכונית יבשה, בלי ברושים.',img:[['v04_japandi_organic_garden_eye','מהגינה, בגובה העיניים'],['v04_japandi_organic_garden_high','מבט גבוה על המרפסת'],['v04_japandi_organic_living_jo','הסלון, מהמטבח'],['v05_full_house_entry','חזית הכניסה'],['v05_full_house_aerial_n','מבט אווירי מצפון'],['v05_full_house_aerial_s','מבט אווירי מדרום'],['v05_full_house_east','הצד המזרחי'],['v05_full_house_living','המטבח והסלון'],['v05_full_house_bedroom','חדר השינה'],['v05_full_house_kids','חדר ילדים, קומה א׳'],['v05_full_house_balcony','המרפסת העליונה']]},
- {id:'ref',name:'לפי ההשראה',sub:'גרסאות 6–7',roof:'mono',wall:'#f0dcbc',frame:'#2e2721',oak:'#d4ab84',tile:'#ffffff',has:BASE.filter(k=>k!=='stone').concat(['agave','amph']),
-  desc:'בהשראת התמונות ששלחת: גג לבן דק, משופע לצד אחד (גרסה 7) או שטוח (גרסה 6), טיח חול חמים עם מרקם, פרגולות אלומיניום לבנות, מעקה מוטות דק, דלת אלון אנכית, עצים אדומים, ערבה בוכייה ויסמין. אור שקיעה זהוב.',
-  img:[['v07_mono_pitch_ref_east','גג משופע לצד אחד, מהצד'],['v07_mono_pitch_ref_garden','גג משופע לצד אחד, חזית הגינה'],['v07_mono_pitch_ref_front','גג משופע לצד אחד, חזית הכניסה'],['v06_reference_ref_front','גג שטוח, חזית הכניסה'],['v06_reference_ref_garden','גג שטוח, חזית הגינה'],['v06_reference_ref_east','גג שטוח, הצד המזרחי']]}
+ {id:'ref',name:'לפי ההשראה',sub:'גרסאות 6–8',roof:'mono',wall:'#f0dcbc',frame:'#2e2721',oak:'#d4ab84',tile:'#ffffff',has:BASE.filter(k=>k!=='stone').concat(['agave','amph']),
+  desc:'בהשראת התמונות ששלחת: גג משופע לצד אחד ברעפי חרס אדומים (גרסה 8), או לבן דק (גרסה 7), או שטוח (גרסה 6), טיח חול חמים עם מרקם, פרגולות אלומיניום לבנות, מעקה מוטות דק, דלת אלון אנכית, עצים אדומים, ערבה בוכייה ויסמין. אור שקיעה זהוב.',
+  img:[['v08_clay_roof_aerial_n','גג רעפי חרס לצד אחד, מלמעלה'],['v08_clay_roof_ref_east','גג רעפי חרס לצד אחד, מהצד'],['v08_clay_roof_ref_garden','גג רעפי חרס, חזית הגינה'],['v08_clay_roof_ref_front','גג רעפי חרס, חזית הכניסה'],['v07_mono_pitch_ref_east','גג משופע לצד אחד, מהצד'],['v07_mono_pitch_ref_garden','גג משופע לצד אחד, חזית הגינה'],['v07_mono_pitch_ref_front','גג משופע לצד אחד, חזית הכניסה'],['v06_reference_ref_front','גג שטוח, חזית הכניסה'],['v06_reference_ref_garden','גג שטוח, חזית הגינה'],['v06_reference_ref_east','גג שטוח, הצד המזרחי']]}
 ];
 let marks={},notes={},optId='jo',custom={},hist=[];
 try{custom=JSON.parse(localStorage.getItem('buchman-custom')||'{}');marks=JSON.parse(localStorage.getItem('buchman-marks')||'{}');notes=JSON.parse(localStorage.getItem('buchman-notes')||'{}');optId=localStorage.getItem('buchman-opt')||'jo';}catch(e){}
@@ -582,7 +583,7 @@ function plantTrees(){while(customG.children.length)customG.remove(customG.child
   if(t.k==='cypress')cone(x,z,45,600,mat.cyp);else if(t.k==='red')tree(x,z,110,360,mRed,mRed);else if(t.k==='citrus'){tree(x,z,80,220,mat.citrus,mat.citrus);}
   else if(t.k==='willow')tree(x,z,230,620,mWil,mWil);else tree(x,z,150,420,mat.olive,mat.olive2);}
  cur=keep;}
-const CMAT={walls:()=>[mat.wall],frames:()=>[mat.frame],wood:()=>[mat.oak,mat.woak],roof:()=>[mat.tile,mat.slab],stone:()=>[mat.stone],paving:()=>[mat.pave],grass:()=>[mat.grass]};
+const CMAT={walls:()=>[mat.wall],frames:()=>[mat.frame],wood:()=>[mat.oak,mat.woak],roof:()=>[mat.tile],stone:()=>[mat.stone],paving:()=>[mat.pave],grass:()=>[mat.grass]};
 const hex=m=>'#'+m.color.clone().convertLinearToSRGB().getHexString();
 function applyCustom(){const c=custom[optId]||{};for(const [k,h] of Object.entries(c.colors||{}))if(CMAT[k]&&/^#[0-9a-f]{6}$/i.test(h))CMAT[k]().forEach(m=>tint(m,h));
  plantTrees();for(const id of ['walls','frames','wood','roof']){const el=document.getElementById('c-'+id);el.value=hex(CMAT[id]()[0]);}
